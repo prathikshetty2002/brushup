@@ -82,6 +82,8 @@ h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height:
   transition: background-size 220ms ease;
 }
 .link:hover { background-size: 35% 1.5px; }
+/* standalone links get a comfortable click area; links inside sentences stay inline */
+a.link:not(p a), button.link { display: inline-block; padding: 12px 0; background-position: 0 calc(100% - 10px); }
 
 /* Header: sits on the ink hero */
 .site-header {
@@ -137,7 +139,7 @@ h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height:
 .lede { font-size: clamp(1.125rem, 1.5vw, 1.25rem); line-height: 1.55; color: rgb(251 238 219 / 0.88); max-width: 30rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 .hero-proof { justify-self: start; font-size: 0.875rem; font-weight: 600; color: var(--night); padding: 6px 12px; border-radius: 999px; background: rgb(251 238 219 / 0.85); }
-.hero-proof b { color: var(--ink-deep); }
+.hero-proof b { color: var(--night); }
 
 /* Floating product cards */
 .float-card {
@@ -155,12 +157,12 @@ h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height:
 .fc-hint a { color: var(--ink); font-weight: 600; }
 .fc-foot code { color: var(--ink); }
 .mini-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.mini-steps span, .mini-steps button { display: grid; place-items: center; min-height: 30px; border: 0; border-radius: 6px; background: var(--sand); color: var(--night); font: 500 0.75rem/1 var(--mono); }
+.mini-steps span, .mini-steps button { display: grid; place-items: center; min-height: 36px; border: 0; border-radius: 6px; background: var(--sand); color: var(--night); font: 500 0.75rem/1 var(--mono); }
 .mini-steps button { cursor: pointer; transition: background-color 140ms ease; }
 .mini-steps button:hover { background: var(--sand-2); }
 .mini-steps .on, .mini-steps button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .mini-swatches { display: flex; gap: 8px; }
-.mini-swatches i, .mini-swatches button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(42 18 8 / 0.2); }
+.mini-swatches i, .mini-swatches button { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(42 18 8 / 0.2); }
 .mini-swatches button { cursor: pointer; transition: transform 140ms ease; }
 .mini-swatches button:hover { transform: scale(1.08); }
 .mini-swatches .on, .mini-swatches button[aria-pressed='true'] { box-shadow: 0 0 0 2px #fffaf2, 0 0 0 4px var(--ink); }
@@ -298,27 +300,31 @@ section { position: relative; }
 .diff .del mark { text-decoration-color: #f0648f; }
 .diff .add mark { text-decoration-color: #6fd19c; }
 
-/* FAQ */
+/* FAQ: an arched window onto the courtyard, questions as cards */
 .faq { padding: var(--section) 0; background: var(--paper); }
-.faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 64px; }
-.faq-intro { display: grid; gap: 16px; align-content: start; }
+.faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+.faq-intro { display: grid; gap: 14px; align-content: start; position: sticky; top: 32px; }
 .faq-intro p { color: var(--text-soft); }
-.faq-art { margin: 24px 0 0; width: min(100%, 300px); aspect-ratio: 1 / 1.2; clip-path: url(#arch); background: var(--ink); }
-.faq-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.faq-list { display: grid; }
-.faq details { border-top: 1px solid var(--sand-2); }
-.faq details:last-child { border-bottom: 1px solid var(--sand-2); }
+.faq-art { margin: 18px 0 0; width: 100%; max-width: 380px; aspect-ratio: 1 / 1.15; clip-path: url(#arch); background: var(--ink); }
+.faq-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.faq-list { display: grid; gap: 12px; }
+.faq details {
+  border-radius: var(--r-m); background: #fffaf2; box-shadow: 0 1px 2px rgb(42 18 8 / 0.06), 0 10px 28px -18px rgb(42 18 8 / 0.4);
+  border-left: 4px solid transparent; transition: border-color 160ms ease;
+}
+.faq details[open] { border-left-color: var(--saffron); }
 .faq summary {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  padding: 22px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.125rem;
+  padding: 20px 22px; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.0625rem; border-radius: var(--r-m);
 }
+.faq summary:hover { color: var(--ink); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after {
-  content: '+'; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--ink); color: var(--paper); font-weight: 500; transition: transform 200ms ease;
+  content: '+'; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--sand); color: var(--ink); font-weight: 600; transition: transform 200ms ease, background-color 160ms ease;
 }
-.faq details[open] summary::after { transform: rotate(45deg); }
-.faq details p { padding: 0 40px 24px 0; color: var(--text-soft); max-width: 42rem; }
+.faq details[open] summary::after { transform: rotate(45deg); background: var(--saffron); color: var(--night); }
+.faq details p { padding: 0 22px 20px; color: var(--text-soft); max-width: 42rem; }
 
 /* Install: do it yourself, or hand your agent a prompt */
 .install { position: relative; overflow: hidden; display: grid; align-items: center; min-height: min(56.25vw, 900px); padding: clamp(48px, 6vw, 80px) 0; background: #f3d2b4; color: var(--night); }
@@ -368,11 +374,11 @@ section { position: relative; }
 .footer-links h2 { font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-bottom: 6px; }
 .footer-links a { color: var(--night); text-decoration: none; padding: 6px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.footer-art { position: relative; height: clamp(220px, 40vw, 560px); overflow: hidden; }
-.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+.footer-art { position: relative; height: clamp(180px, 26vw, 340px); overflow: hidden; }
+.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; }
 .footer-art::before {
   content: ''; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0) 14%);
+  background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0.6) 25%, rgb(251 238 219 / 0) 60%);
 }
 .footer-base { background: var(--ink); color: rgb(251 238 219 / 0.85); font-size: 0.875rem; }
 .footer-base .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0; }
@@ -389,7 +395,8 @@ section { position: relative; }
   .nav-links { display: none; }
   .nav-gh { margin-left: auto; }
   .hero-card { display: none; }
-  .faq-art { width: 200px; }
+  .faq-art { max-width: 260px; }
+  .faq-intro { position: static; }
   .section-head, .faq-grid, .install-grid { grid-template-columns: 1fr; }
   .demo-grid, .features-grid, .studio, .outputs { grid-template-columns: 1fr; }
 }
@@ -408,7 +415,6 @@ section { position: relative; }
   .nav .btn { margin-left: auto; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
-  .faq details p { padding-right: 0; }
   .install-art { object-position: 62% 0%; }
   .install-copy { padding-left: 0; }
   .install { min-height: 0; }
@@ -417,7 +423,7 @@ section { position: relative; }
   .app-body { min-height: 420px; padding: 20px; background-position: 15% 100%; }
   .mh-title { font-size: 2.25rem; }
   h2 span { display: inline; }
-  .faq-art { width: 160px; margin-top: 16px; }
+  .faq-art { max-width: 200px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
