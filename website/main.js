@@ -332,3 +332,29 @@ ftabs.forEach((t, i) => {
     showF(next);
   });
 });
+
+// Try-it panel tabs: Style and Note.
+const ptabs = [...document.querySelectorAll('[data-ptab]')];
+for (const t of ptabs) {
+  t.addEventListener('click', () => {
+    for (const o of ptabs) {
+      const on = o === t;
+      o.setAttribute('aria-selected', String(on));
+      o.tabIndex = on ? 0 : -1;
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !on;
+    }
+  });
+}
+
+// A real number under the hero: last week's npm downloads, shown only if the request works.
+const proof = document.querySelector('[data-npm]');
+if (proof) {
+  fetch('https://api.npmjs.org/downloads/point/last-week/brushup')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.downloads) return;
+      proof.innerHTML = `<b>${d.downloads.toLocaleString('en')}</b> downloads on npm last week`;
+      proof.hidden = false;
+    })
+    .catch(() => {});
+}

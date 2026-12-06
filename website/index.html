@@ -57,6 +57,7 @@
               <a class="btn btn-paper" href="#install">Install Brushup</a>
               <button class="btn btn-night" type="button" data-copy-from="#agent-prompt" data-copied="Prompt copied. Paste it into Claude Code.">Let your agent install it</button>
             </div>
+            <p class="hero-proof" data-npm hidden></p>
           </div>
 
           <div class="float-card hero-card" data-hero-card>
@@ -70,6 +71,7 @@
               <button type="button" data-v="sand" aria-pressed="true" aria-label="sand" style="--sw:#fbeedb"></button><button type="button" data-v="saffron" aria-label="saffron" style="--sw:#e8a33d"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
             </div>
             <pre class="fc-diff" data-hero-diff><span>  className="p-6 bg-sand"</span></pre>
+            <p class="fc-hint">Click a step or colour to edit the dome. <a href="#try">More in the playground</a></p>
           </div>
         </div>
       </section>
@@ -96,7 +98,6 @@
       </section>
 
       <section class="features" id="features" aria-labelledby="features-title">
-        <img class="features-art" src="/media/ink-fort-dark.webp" alt="" width="1672" height="941" loading="lazy" />
         <div class="wrap features-grid">
           <div class="features-copy">
             <h2 id="features-title"><span>You do the quick fixes.</span> <span>Claude does the real work.</span></h2>
@@ -106,6 +107,8 @@
               <div><dt>Claude, in your code</dt><dd>Notes for work that needs code, with the exact file, line and element.</dd></div>
             </dl>
           </div>
+          <div class="feature-stage">
+          <img class="stage-art" src="/media/ink-fort.webp" alt="" width="1672" height="941" loading="lazy" />
           <div class="feature-card">
             <div class="fcard-head">
               <div><p class="fcard-title">Kesar Mahal</p><p class="fcard-sub">examples/haveli</p></div>
@@ -127,6 +130,7 @@
               <img src="/media/shot-notes.webp" alt="A note pinned to the booking form asking for a real date picker with blocked past dates, nightly prices and a running total" width="1330" height="734" />
               <p>Claude reads the note with <code>BookingBar.tsx:10</code> and the form's classes, through MCP or <code>/brushup-notes</code>.</p>
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -153,6 +157,11 @@
 
             <div class="panel" data-panel>
               <p class="panel-target"><span class="dot-live" aria-hidden="true"></span><code data-target>‹h1› Hero.tsx:10</code></p>
+              <div class="ptabs" role="tablist" aria-label="Panel">
+                <button type="button" role="tab" id="pt-style" aria-controls="pp-style" aria-selected="true" data-ptab>Style</button>
+                <button type="button" role="tab" id="pt-note" aria-controls="pp-note" aria-selected="false" tabindex="-1" data-ptab>Note for Claude</button>
+              </div>
+              <div class="ppanel" role="tabpanel" id="pp-style" aria-labelledby="pt-style">
               <div class="pgroup">
                 <p class="plabel">Text size</p>
                 <div class="chips" data-scale role="group" aria-label="Text size"></div>
@@ -165,12 +174,16 @@
                 <p class="plabel">Padding</p>
                 <div class="chips" data-pads role="group" aria-label="Padding"></div>
               </div>
+              <p class="panel-hint">Double-click text on the card to retype it.</p>
+              </div>
+              <div class="ppanel" role="tabpanel" id="pp-note" aria-labelledby="pt-note" hidden>
               <form class="pgroup" data-note-form>
-                <label class="plabel" for="note-text">Note for Claude</label>
+                <label class="plabel" for="note-text">What should Claude change?</label>
                 <textarea id="note-text" rows="2" placeholder="Add a booking calendar under this" data-note-text></textarea>
                 <button class="btn btn-paper btn-small" type="submit">Pin note</button>
               </form>
-              <p class="panel-hint">Double-click text on the card to retype it.</p>
+              <p class="panel-hint">The note is pinned to whatever you selected on the card.</p>
+              </div>
               <button class="link reset" type="button" data-reset>Undo all</button>
             </div>
           </div>
