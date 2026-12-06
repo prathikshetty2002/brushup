@@ -321,12 +321,12 @@ section { position: relative; }
 .faq details p { padding: 0 40px 24px 0; color: var(--text-soft); max-width: 42rem; }
 
 /* Install: do it yourself, or hand your agent a prompt */
-.install { position: relative; overflow: hidden; padding: var(--section) 0; background: #e9874c; color: var(--night); }
-.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.install { position: relative; overflow: hidden; padding: var(--section) 0; background: #f3d2b4; color: var(--night); }
+.install-art { position: absolute; top: 0; left: -14%; width: 114%; max-width: none; height: 100%; object-fit: cover; object-position: 0% 20%; }
 .install-copy h2 { color: var(--night); }
 .install-copy p { font-weight: 500; text-shadow: 0 0 22px rgb(255 214 170 / 0.6); }
 .install-grid { position: relative; }
-.install-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.install-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: var(--night); font-size: 1.125rem; max-width: 30rem; }
 .install-copy .install-meta { font-size: 0.9375rem; color: var(--ink-deep); }
@@ -386,7 +386,6 @@ section { position: relative; }
 /* Tablet */
 @media (max-width: 1020px) {
   .nav-links { display: none; }
-  .install-copy { order: -1; }
   .nav-gh { margin-left: auto; }
   .hero-card { display: none; }
   .faq-art { width: 200px; }
@@ -409,7 +408,7 @@ section { position: relative; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
   .faq details p { padding-right: 0; }
-  .install-art { object-position: 100% 25%; }
+  .install-art { left: 0; width: 100%; object-position: 62% 0%; }
   .fcard-tabs { width: 100%; }
   .fcard-tabs button { flex: 1; padding: 0 8px; }
   .app-body { min-height: 420px; padding: 20px; background-position: 15% 100%; }
