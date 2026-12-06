@@ -223,7 +223,7 @@ section { position: relative; }
 .row-copy p { color: var(--text-soft); }
 .shot {
   margin: 0; padding: clamp(14px, 2.6vw, 28px); border-radius: var(--r-l);
-  background: radial-gradient(circle, rgb(142 52 18 / 0.45) 0 1.4px, transparent 1.8px) 0 0 / 8px 8px, var(--sand-2);
+  background: var(--sand-2);
 }
 .shot img { width: 100%; }
 .note-pair { display: grid; gap: 16px; }
@@ -326,7 +326,7 @@ section { position: relative; }
 /* Install: do it yourself, or hand your agent a prompt */
 .install { position: relative; overflow: hidden; padding: var(--section) 0 clamp(240px, 26vw, 380px); background: var(--ink); color: var(--paper); }
 .install-art {
-  position: absolute; inset: auto 0 0 0; width: 100%; height: clamp(320px, 38vw, 520px); object-fit: cover; object-position: 30% 100%;
+  position: absolute; inset: auto 0 0 0; width: 100%; height: clamp(320px, 38vw, 520px); object-fit: cover; object-position: 50% 72%;
   -webkit-mask: linear-gradient(transparent 0, rgb(0 0 0 / 0.5) 40%, #000 80%); mask: linear-gradient(transparent 0, rgb(0 0 0 / 0.5) 40%, #000 80%);
 }
 .install-grid { position: relative; }
@@ -334,30 +334,31 @@ section { position: relative; }
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: rgb(251 238 219 / 0.88); font-size: 1.125rem; max-width: 30rem; }
 .install-copy .install-meta { font-size: 0.9375rem; color: var(--apricot); }
-.setup { border-radius: var(--r-l); background: var(--night); box-shadow: var(--lift); overflow: hidden; }
-.setup-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 6px; gap: 6px; background: #3a1a0e; }
+.setup { border-radius: var(--r-l); background: #fffaf2; color: var(--night); box-shadow: var(--lift); padding: 8px; }
+.setup-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sand); }
 .setup-tabs button {
-  min-height: 44px; border: 0; border-radius: var(--r-s); cursor: pointer;
-  background: transparent; color: var(--sand-2); font: 600 0.9375rem/1 var(--sans);
+  min-height: 44px; border: 0; border-radius: 10px; cursor: pointer;
+  background: transparent; color: var(--text-soft); font: 600 0.9375rem/1 var(--sans);
   transition: background-color 140ms ease, color 140ms ease;
 }
-.setup-tabs button:hover { color: var(--paper); }
-.setup-tabs button[aria-selected='true'] { background: var(--paper); color: var(--night); }
-.setup-panel { padding: 24px; display: grid; gap: 20px; }
+.setup-tabs button:hover { color: var(--night); }
+.setup-tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+.setup-panel { padding: 22px 18px 16px; display: grid; gap: 20px; }
 .setup-panel[hidden] { display: none; }
 .setup-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; counter-reset: step; }
-.setup-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 6px 14px; color: var(--sand); }
+.setup-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; row-gap: 8px; align-items: start; color: var(--night); }
 .setup-steps li::before {
   content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--apricot); color: var(--night); font-weight: 700; font-size: 0.8125rem;
+  background: var(--ink); color: var(--paper); font-weight: 700; font-size: 0.8125rem;
 }
-.setup-steps code { justify-self: start; padding: 8px 12px; border-radius: 6px; background: #3a1a0e; color: var(--paper); font-size: 0.875rem; }
-.setup-lead { color: var(--sand); }
+.setup-steps li > span { padding-top: 3px; }
+.setup-steps code { justify-self: start; padding: 8px 12px; border-radius: 8px; background: var(--sand); color: var(--night); font-size: 0.875rem; }
+.setup-lead { color: var(--text-soft); }
 .prompt {
-  max-height: 260px; overflow: auto; padding: 16px; border-radius: var(--r-s);
-  background: #3a1a0e; color: var(--paper); font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap;
+  max-height: 260px; overflow: auto; padding: 16px; border-radius: 10px;
+  background: var(--sand); color: var(--night); font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap;
 }
-.setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; color: var(--sand); }
+.setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 16px; border-top: 1px solid var(--sand-2); color: var(--ink); }
 
 /* Footer: the light print, fading in dot by dot */
 .site-footer { background: var(--paper); color: var(--night); }
@@ -371,16 +372,10 @@ section { position: relative; }
 .footer-links a { color: var(--night); text-decoration: none; padding: 6px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .footer-art { position: relative; height: clamp(180px, 26vw, 340px); overflow: hidden; }
-.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; }
 .footer-art::before {
-  /* the paper breaks up into halftone dots as it meets the print */
-  content: ''; position: absolute; inset: 0 0 auto; height: 70%; z-index: 1;
-  background: radial-gradient(circle, var(--paper) 0 3.2px, transparent 3.6px) 0 0 / 9px 9px;
-  -webkit-mask: linear-gradient(#000 10%, transparent); mask: linear-gradient(#000 10%, transparent);
-}
-.footer-art::after {
-  content: ''; position: absolute; inset: 0 0 auto; height: 18%; z-index: 1;
-  background: linear-gradient(var(--paper), transparent);
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0.6) 25%, rgb(251 238 219 / 0) 60%);
 }
 .footer-base { background: var(--ink); color: rgb(251 238 219 / 0.85); font-size: 0.875rem; }
 .footer-base .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0; }
