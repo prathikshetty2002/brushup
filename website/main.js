@@ -312,3 +312,23 @@ if (heroCard) {
   pick('[data-hero-pads]', 'pad');
   pick('[data-hero-colors]', 'color');
 }
+
+// Feature examples: one card, three tabs.
+const ftabs = [...document.querySelectorAll('[data-ftab]')];
+const showF = (tab) => {
+  for (const t of ftabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+};
+ftabs.forEach((t, i) => {
+  t.addEventListener('click', () => showF(t));
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = ftabs[(i + (e.key === 'ArrowRight' ? 1 : ftabs.length - 1)) % ftabs.length];
+    next.focus();
+    showF(next);
+  });
+});

@@ -8,12 +8,12 @@
     <meta property="og:title" content="Brushup: small UI fixes, zero tokens" />
     <meta property="og:description" content="A design panel for your running app. Every edit lands in your source code, and your coding agent gets the context for the rest." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/media/ink-hero.webp" />
+    <meta property="og:image" content="/media/ink-hero-dark.webp" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Rozha+One&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" href="/media/ink-hero.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/media/ink-hero-dark.webp" type="image/webp" />
     <title>Brushup: small UI fixes, zero tokens</title>
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/main.js"></script>
@@ -42,7 +42,7 @@
     <main id="main">
       <section class="hero" id="top">
         <div class="hero-stage" aria-hidden="true">
-          <img class="hero-img" src="/media/ink-hero.webp" alt="" width="1500" height="844" />
+          <img class="hero-img" src="/media/ink-hero-dark.webp" alt="" width="1500" height="844" />
           <div class="select-box">
             <span class="select-tag">‹Chhatri› Palace.tsx:12</span>
             <i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i>
@@ -96,51 +96,37 @@
       </section>
 
       <section class="features" id="features" aria-labelledby="features-title">
-        <div class="wrap">
-          <div class="features-head">
+        <img class="features-art" src="/media/ink-courtyard-dark.webp" alt="" width="1500" height="844" loading="lazy" />
+        <div class="wrap features-grid">
+          <div class="features-copy">
             <h2 id="features-title"><span>You do the quick fixes.</span> <span>Claude does the real work.</span></h2>
-            <p>A one-line tweak through an agent costs about 3,250 tokens, by our estimate. On the canvas it costs none, so Claude's tokens go to the changes that need code.</p>
+            <p>A one-line tweak through an agent costs about 3,250 tokens, by our estimate. On the canvas it costs none.</p>
+            <dl class="split">
+              <div><dt>You, on the page</dt><dd>Retype, resize, recolour and fix what Checks finds. No prompt, no tokens.</dd></div>
+              <div><dt>Claude, in your code</dt><dd>Notes for work that needs code, with the exact file, line and element.</dd></div>
+            </dl>
           </div>
-
-          <div class="lane">
-            <div class="lane-head"><h3>You, on the page</h3><span class="lane-tag">No prompt, no tokens</span></div>
-            <article class="row">
-              <div class="row-copy">
-                <h4>Retype, resize, recolour.</h4>
-                <p>The headline was retyped and Brushup changed one line in <code>Hero.tsx</code>. Sizes and colours come from your Tailwind theme, so every change stays on your scale.</p>
+          <div class="feature-card">
+            <div class="fcard-head">
+              <div><p class="fcard-title">Kesar Mahal</p><p class="fcard-sub">examples/haveli</p></div>
+              <div class="fcard-tabs" role="tablist" aria-label="Examples">
+                <button type="button" role="tab" aria-selected="true" aria-controls="fx-edit" id="ft-edit" data-ftab>Edit</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="fx-check" id="ft-check" tabindex="-1" data-ftab>Checks</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="fx-note" id="ft-note" tabindex="-1" data-ftab>Note for Claude</button>
               </div>
-              <figure class="shot"><img src="/media/shot-edit.webp" alt="The Kesar Mahal headline selected on the page, with the Brushup style panel showing its size, colour and Tailwind text-size chips" width="1500" height="705" loading="lazy" /></figure>
-            </article>
-            <article class="row">
-              <div class="row-copy">
-                <h4>Fix what Checks finds.</h4>
-                <p>The line under the booking bar is 1.7 : 1 contrast. Checks names the WCAG rule it breaks and offers a colour that passes, written to your source in one click.</p>
-              </div>
-              <figure class="shot"><img src="/media/shot-checks.webp" alt="A faint line of text under the booking bar, and the Checks tab explaining its 1.7 to 1 contrast with a button to change the colour" width="1500" height="551" loading="lazy" /></figure>
-            </article>
-          </div>
-
-          <div class="lane lane-agent">
-            <div class="lane-head"><h3>Claude, in your code</h3><span class="lane-tag">Only the hard parts</span></div>
-            <article class="row">
-              <div class="row-copy">
-                <h4>Pin the work that needs code.</h4>
-                <p>This note asks for a date picker: a new component, blocked dates, nightly prices and a running total. Claude Code gets it with the exact file, line and element, through Brushup's MCP tools or <code>/brushup-notes</code>.</p>
-              </div>
-              <div class="note-pair">
-                <figure class="shot"><img src="/media/shot-notes.webp" alt="A note pinned to the Kesar Mahal booking form, asking to turn the arrive and leave fields into a real date picker with blocked past dates, nightly prices and a running total" width="1500" height="696" loading="lazy" /></figure>
-                <div class="reads">
-                  <p class="reads-head">What Claude reads, from <code>.brushup/notes.md</code></p>
-<pre><b>## 1. section</b>
-Turn Arrive and Leave into a real date picker. Block past dates,
-show the price per night under each day, and update the total
-when the dates change.
-
-- Where: <i>src/components/BookingBar.tsx:10:6</i>
-- Element: &lt;form&gt; class="grid gap-4 rounded-card bg-white p-4 …"</pre>
-                </div>
-              </div>
-            </article>
+            </div>
+            <div class="fpanel" role="tabpanel" id="fx-edit" aria-labelledby="ft-edit">
+              <img src="/media/shot-edit.webp" alt="The Kesar Mahal headline selected, with the Brushup style panel showing its size, colour and Tailwind text-size chips" width="1500" height="705" />
+              <p>The headline was retyped and one line changed in <code>Hero.tsx</code>. Sizes and colours come from your Tailwind theme.</p>
+            </div>
+            <div class="fpanel" role="tabpanel" id="fx-check" aria-labelledby="ft-check" hidden>
+              <img src="/media/shot-checks.webp" alt="A faint line under the booking bar, and the Checks tab explaining its 1.7 to 1 contrast with a fix" width="1500" height="551" />
+              <p>The line under the booking bar is 1.7 : 1 contrast. Checks names the WCAG rule and offers a colour that passes.</p>
+            </div>
+            <div class="fpanel" role="tabpanel" id="fx-note" aria-labelledby="ft-note" hidden>
+              <img src="/media/shot-notes.webp" alt="A note pinned to the booking form asking for a real date picker with blocked past dates, nightly prices and a running total" width="1330" height="734" />
+              <p>Claude reads the note with <code>BookingBar.tsx:10</code> and the form's classes, through MCP or <code>/brushup-notes</code>.</p>
+            </div>
           </div>
         </div>
       </section>
