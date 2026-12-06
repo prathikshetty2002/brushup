@@ -240,7 +240,7 @@ section { position: relative; }
 .app-body {
   flex: 1; position: relative; display: grid; align-items: start; justify-items: start; min-height: 480px;
   padding: clamp(24px, 4vw, 40px); overflow: hidden;
-  background: url('/media/print-fort.webp') 50% 100% / cover;
+  background: url('/media/print-arch.webp') 40% 70% / cover;
 }
 .mini-hero { position: relative; display: grid; gap: 14px; justify-items: start; max-width: 24rem; padding: 22px 24px 24px; border-radius: 14px; background: rgb(251 238 219 / 0.94); box-shadow: 0 14px 40px -18px rgb(42 18 8 / 0.6); }
 .mini-hero [data-el] { position: relative; cursor: pointer; border-radius: 3px; outline: 1.5px dashed transparent; outline-offset: 5px; transition: outline-color 120ms ease, font-size 200ms ease, color 200ms ease, background-color 200ms ease, padding 200ms ease; }
@@ -368,7 +368,7 @@ section { position: relative; }
 .footer-links a { color: var(--night); text-decoration: none; padding: 6px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .footer-art { position: relative; height: clamp(180px, 26vw, 340px); overflow: hidden; }
-.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; }
 .footer-art::before {
   content: ''; position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0.6) 25%, rgb(251 238 219 / 0) 60%);
