@@ -321,12 +321,13 @@ section { position: relative; }
 .faq details p { padding: 0 40px 24px 0; color: var(--text-soft); max-width: 42rem; }
 
 /* Install: do it yourself, or hand your agent a prompt */
-.install { position: relative; overflow: hidden; padding: var(--section) 0; background: #f3d2b4; color: var(--night); }
-.install-art { position: absolute; top: 0; left: -14%; width: 114%; max-width: none; height: 100%; object-fit: cover; object-position: 0% 20%; }
+.install { position: relative; overflow: hidden; display: grid; align-items: center; min-height: min(56.25vw, 900px); padding: clamp(48px, 6vw, 80px) 0; background: #f3d2b4; color: var(--night); }
+.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
 .install-copy h2 { color: var(--night); }
 .install-copy p { font-weight: 500; text-shadow: 0 0 22px rgb(255 214 170 / 0.6); }
 .install-grid { position: relative; }
-.install-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 80px); align-items: start; }
+.install-copy { padding-left: clamp(0px, 7vw, 110px); }
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: var(--night); font-size: 1.125rem; max-width: 30rem; }
 .install-copy .install-meta { font-size: 0.9375rem; color: var(--ink-deep); }
@@ -339,9 +340,9 @@ section { position: relative; }
 }
 .setup-tabs button:hover { color: var(--night); background: rgb(255 255 255 / 0.6); }
 .setup-tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
-.setup-panel { padding: 22px 18px 16px; display: grid; gap: 20px; }
+.setup-panel { padding: 18px 16px 14px; display: grid; gap: 14px; }
 .setup-panel[hidden] { display: none; }
-.setup-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; counter-reset: step; }
+.setup-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: step; font-size: 0.9375rem; }
 .setup-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; row-gap: 8px; align-items: start; color: var(--night); }
 .setup-steps li::before {
   content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
@@ -351,7 +352,7 @@ section { position: relative; }
 .setup-steps code { justify-self: start; padding: 8px 12px; border-radius: 8px; background: var(--sand); color: var(--night); font-size: 0.875rem; }
 .setup-lead { color: var(--text-soft); }
 .prompt {
-  max-height: 260px; overflow: auto; padding: 16px; border-radius: 10px;
+  max-height: 200px; overflow: auto; padding: 16px; border-radius: 10px;
   background: var(--sand); color: var(--night); font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap;
 }
 .setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 16px; border-top: 1px solid var(--sand-2); color: var(--ink); }
@@ -367,11 +368,11 @@ section { position: relative; }
 .footer-links h2 { font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-bottom: 6px; }
 .footer-links a { color: var(--night); text-decoration: none; padding: 6px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.footer-art { position: relative; height: clamp(180px, 26vw, 340px); overflow: hidden; }
-.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; }
+.footer-art { position: relative; height: clamp(220px, 40vw, 560px); overflow: hidden; }
+.footer-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
 .footer-art::before {
   content: ''; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0.6) 25%, rgb(251 238 219 / 0) 60%);
+  background: linear-gradient(var(--paper) 0, rgb(251 238 219 / 0) 14%);
 }
 .footer-base { background: var(--ink); color: rgb(251 238 219 / 0.85); font-size: 0.875rem; }
 .footer-base .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0; }
@@ -408,7 +409,9 @@ section { position: relative; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
   .faq details p { padding-right: 0; }
-  .install-art { left: 0; width: 100%; object-position: 62% 0%; }
+  .install-art { object-position: 62% 0%; }
+  .install-copy { padding-left: 0; }
+  .install { min-height: 0; }
   .fcard-tabs { width: 100%; }
   .fcard-tabs button { flex: 1; padding: 0 8px; }
   .app-body { min-height: 420px; padding: 20px; background-position: 15% 100%; }
