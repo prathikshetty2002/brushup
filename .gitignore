@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-site
 .brushup
 demo/work
 demo/out

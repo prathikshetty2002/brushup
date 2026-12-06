@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/rozha-one';
+
+/* The design tokens. Edit these and the whole page follows. */
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Rozha One', Georgia, serif;
+
+  --color-paper: #fbeedb;
+  --color-sand: #f6e6cc;
+  --color-line: #ead6b6;
+  --color-ink: #2a1208;
+  --color-muted: #6b4a3a;
+  --color-laterite: #8e3412;
+  --color-laterite-deep: #6f260b;
+  --color-saffron: #e8a33d;
+  --color-indigo: #2c3e6b;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(42 18 8 / 0.08), 0 18px 40px -20px rgb(42 18 8 / 0.45);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-laterite);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
