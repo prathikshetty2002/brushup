@@ -97,7 +97,7 @@ if (mini) {
 
   const SIZES = { sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem' };
   const SPACE = { 0: '0', 2: '8px', 4: '16px', 6: '24px', 8: '32px', 10: '40px' };
-  const COLORS = { night: 'var(--night)', laterite: 'var(--ink)', rose: 'var(--rose)', teal: 'var(--teal)', muted: 'var(--text-soft)' };
+  const COLORS = { night: 'var(--night)', laterite: 'var(--ink)', rose: 'var(--rose)', teal: 'var(--teal)', muted: 'var(--night)' };
 
   /* What each element is in the source, and how its class list is written. */
   const SPEC = {
@@ -287,4 +287,28 @@ if (mini) {
   for (const key of Object.keys(SPEC)) paint(key);
   renderPanel();
   renderDiff();
+}
+
+// The hero's Palace.tsx card: padding grows the selection, colour tints what is selected, and the line updates.
+const heroCard = document.querySelector('[data-hero-card]');
+if (heroCard) {
+  const box = document.querySelector('.select-box');
+  const heroDiff = heroCard.querySelector('[data-hero-diff]');
+  const saved = heroCard.querySelector('[data-hero-saved]');
+  const TINT = { sand: 'transparent', saffron: '#e8a33d', rose: '#c8185e', teal: '#155e68' };
+  const hero = { pad: '6', color: 'sand' };
+  const pick = (group, key) => heroCard.querySelector(group).addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b));
+    hero[key] = b.dataset.v;
+    box.style.setProperty('--grow', `${(Number(hero.pad) - 6) * 4}px`);
+    box.style.setProperty('--tint', TINT[hero.color]);
+    const was = 'className="p-6 bg-sand"';
+    const now = `className="p-${hero.pad} bg-${hero.color}"`;
+    heroDiff.innerHTML = was === now ? `<span>  ${was}</span>` : `<span class="del">- ${was}</span><span class="add">+ ${now}</span>`;
+    saved.innerHTML = '<i></i>Saved';
+  });
+  pick('[data-hero-pads]', 'pad');
+  pick('[data-hero-colors]', 'color');
 }
