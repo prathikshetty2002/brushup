@@ -30,6 +30,7 @@
         <nav class="nav-links" aria-label="Main">
           <a href="#demo">Demo</a>
           <a href="#features">Features</a>
+          <a href="#try">Try it</a>
           <a href="#faq">Questions</a>
           <a href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">Guide</a>
         </nav>
@@ -136,6 +137,63 @@ when the dates change.
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="try" id="try" aria-labelledby="try-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="try-title">Try the panel right here.</h2>
+            <p>Click any part of the card. Change its size, colour or padding, double-click to retype it, or leave a note for Claude. Below is what Brushup would write.</p>
+          </div>
+
+          <div class="studio">
+            <div class="app-frame">
+              <div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">localhost:5173</span></div>
+              <div class="app-body">
+                <div class="mini-hero" data-mini>
+                  <p class="mh-eyebrow" data-el="eyebrow" tabindex="0">A heritage stay near Jaisalmer</p>
+                  <h3 class="mh-title" data-el="title" tabindex="0">Wake up inside a sandstone palace.</h3>
+                  <p class="mh-body" data-el="body" tabindex="0">Twelve rooms in an 1840s haveli on the edge of the Thar.</p>
+                  <span class="mh-btn" data-el="button" tabindex="0">See the rooms</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel" data-panel>
+              <p class="panel-target"><span class="dot-live" aria-hidden="true"></span><code data-target>‹h1› Hero.tsx:10</code></p>
+              <div class="pgroup">
+                <p class="plabel">Text size</p>
+                <div class="chips" data-scale role="group" aria-label="Text size"></div>
+              </div>
+              <div class="pgroup">
+                <p class="plabel" data-color-label>Colour</p>
+                <div class="swatches" data-colors role="group" aria-label="Colour"></div>
+              </div>
+              <div class="pgroup">
+                <p class="plabel">Padding</p>
+                <div class="chips" data-pads role="group" aria-label="Padding"></div>
+              </div>
+              <form class="pgroup" data-note-form>
+                <label class="plabel" for="note-text">Note for Claude</label>
+                <textarea id="note-text" rows="2" placeholder="Add a booking calendar under this" data-note-text></textarea>
+                <button class="btn btn-paper btn-small" type="submit">Pin note</button>
+              </form>
+              <p class="panel-hint">Double-click text on the card to retype it.</p>
+              <button class="link reset" type="button" data-reset>Undo all</button>
+            </div>
+          </div>
+
+          <div class="outputs">
+            <div class="diff" aria-live="polite">
+              <div class="diff-head"><code>src/components/Hero.tsx</code><span data-count>No edits yet</span></div>
+              <pre data-diff></pre>
+            </div>
+            <div class="diff notes-out" aria-live="polite">
+              <div class="diff-head"><code>.brushup/notes.md</code><span data-note-count>No notes yet</span></div>
+              <pre data-notes>Pin a note and it shows up here, the way Claude reads it.</pre>
+            </div>
           </div>
         </div>
       </section>

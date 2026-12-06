@@ -77,3 +77,214 @@ if (video && toggle) {
     else if (!entry.isIntersecting) video.pause();
   }, { threshold: 0.35 }).observe(video);
 }
+
+// The try-it panel: a copy of the Kesar Mahal hero. Each change updates the card, the lines of Hero.tsx that
+// Brushup would write, and pinned notes show up the way Claude reads them in .brushup/notes.md.
+const mini = document.querySelector('[data-mini]');
+if (mini) {
+  const els = Object.fromEntries([...mini.querySelectorAll('[data-el]')].map((el) => [el.dataset.el, el]));
+  const $ = (s) => document.querySelector(s);
+  const target = $('[data-target]');
+  const scaleBox = $('[data-scale]');
+  const colorBox = $('[data-colors]');
+  const padBox = $('[data-pads]');
+  const colorLabel = $('[data-color-label]');
+  const diff = $('[data-diff]');
+  const count = $('[data-count]');
+  const notesOut = $('[data-notes]');
+  const noteCount = $('[data-note-count]');
+  const noteText = $('[data-note-text]');
+
+  const SIZES = { sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem' };
+  const SPACE = { 0: '0', 2: '8px', 4: '16px', 6: '24px', 8: '32px', 10: '40px' };
+  const COLORS = { night: 'var(--night)', laterite: 'var(--ink)', rose: 'var(--rose)', teal: 'var(--teal)', muted: 'var(--text-soft)' };
+
+  /* What each element is in the source, and how its class list is written. */
+  const SPEC = {
+    eyebrow: { line: 9, tag: 'p', sizes: ['sm', 'base', 'lg', 'xl'], pads: ['0', '2', '4', '6'], colors: ['laterite', 'night', 'rose', 'teal'], start: { size: 'sm', color: 'laterite', pad: '0' } },
+    title: { line: 10, tag: 'h1', sizes: ['2xl', '3xl', '4xl', '5xl'], pads: ['0', '2', '4', '6'], colors: ['night', 'laterite', 'rose', 'teal'], start: { size: '5xl', color: 'night', pad: '0' } },
+    body: { line: 11, tag: 'p', sizes: ['base', 'lg', 'xl', '2xl'], pads: ['0', '2', '4', '6'], colors: ['muted', 'night', 'laterite', 'teal'], start: { size: 'lg', color: 'muted', pad: '0' } },
+    button: { line: 13, tag: 'Button', sizes: ['sm', 'base', 'lg', 'xl'], pads: ['4', '6', '8', '10'], colors: ['laterite', 'night', 'rose', 'teal'], start: { size: 'sm', color: 'laterite', pad: '6' }, button: true },
+  };
+  const cls = (key, s) => {
+    const pad = SPEC[key].button ? `px-${s.pad}` : s.pad === '0' ? '' : `py-${s.pad}`;
+    const colour = SPEC[key].button ? `bg-${s.color}` : `text-${s.color}`;
+    return [key === 'title' ? 'font-display' : '', `text-${s.size}`, colour, pad].filter(Boolean).join(' ');
+  };
+
+  const state = {};
+  const notes = [];
+  let selected = 'title';
+  let edits = 0;
+  const reset = () => {
+    for (const [key, spec] of Object.entries(SPEC)) state[key] = { ...spec.start, text: spec.text };
+  };
+
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const jsx = (key, s) => `${SPEC[key].button ? '  ' : ''}<${SPEC[key].tag} className="${cls(key, s)}">${s.text}</${SPEC[key].tag}>`;
+
+  function paint(key) {
+    const el = els[key];
+    const s = state[key];
+    el.style.fontSize = SIZES[s.size];
+    if (SPEC[key].button) {
+      el.style.background = COLORS[s.color];
+      el.style.paddingInline = SPACE[s.pad];
+    } else {
+      el.style.color = COLORS[s.color];
+      el.style.paddingBlock = SPACE[s.pad];
+    }
+    if (el.getAttribute('contenteditable') !== 'true' && el.textContent !== s.text) el.textContent = s.text;
+  }
+
+  function line(no, text, kind = '', marks = []) {
+    let html = esc(text);
+    for (const m of marks) if (m) html = html.replace(esc(m), `<mark>${esc(m)}</mark>`);
+    const sign = kind === 'del' ? '-' : kind === 'add' ? '+' : ' ';
+    return `<span class="${kind}"><span class="ln">${no}</span>${sign} ${html}</span>`;
+  }
+
+  function renderDiff() {
+    const rows = [];
+    for (const key of ['eyebrow', 'title', 'body', 'button']) {
+      const spec = SPEC[key];
+      const before = { ...spec.start, text: spec.text };
+      const was = jsx(key, before);
+      const now = jsx(key, state[key]);
+      if (key === 'button') rows.push(line(12, '<div className="mt-8 flex gap-3">'));
+      if (was === now) rows.push(line(spec.line, was));
+      else {
+        const wasCls = cls(key, before).split(' ');
+        const nowCls = cls(key, state[key]).split(' ');
+        const textChanged = before.text !== state[key].text;
+        rows.push(
+          line(spec.line, was, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
+          line(spec.line, now, 'add', [...nowCls.filter((c) => !wasCls.includes(c)), textChanged ? state[key].text : '']),
+        );
+      }
+    }
+    diff.innerHTML = rows.join('');
+    count.textContent = edits === 0 ? 'No edits yet' : `${edits} ${edits === 1 ? 'edit' : 'edits'} written, 0 prompts`;
+  }
+
+  function renderNotes() {
+    for (const el of Object.values(els)) el.removeAttribute('data-pin');
+    notes.forEach((n, i) => { if (!els[n.key].hasAttribute('data-pin')) els[n.key].dataset.pin = String(i + 1); });
+    if (!notes.length) {
+      notesOut.textContent = 'Pin a note and it shows up here, the way Claude reads it.';
+      noteCount.textContent = 'No notes yet';
+      return;
+    }
+    notesOut.textContent = notes.map((n, i) => {
+      const spec = SPEC[n.key];
+      return `## ${i + 1}. ${spec.tag}\n\n${n.text}\n\n- Where: src/components/Hero.tsx:${spec.line}\n- Element: <${spec.tag}> class="${cls(n.key, state[n.key])}"`;
+    }).join('\n\n');
+    noteCount.textContent = `${notes.length} open ${notes.length === 1 ? 'note' : 'notes'} for Claude`;
+  }
+
+  function chip(label, pressed, onPick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onPick);
+    return b;
+  }
+
+  function renderPanel() {
+    const spec = SPEC[selected];
+    const s = state[selected];
+    target.textContent = `‹${spec.tag}› Hero.tsx:${spec.line}`;
+    for (const [key, el] of Object.entries(els)) el.classList.toggle('is-sel', key === selected);
+    scaleBox.replaceChildren(...spec.sizes.map((size) => chip(size, s.size === size, () => change({ size }))));
+    padBox.replaceChildren(...spec.pads.map((p) => chip(String(Number(p) * 4), s.pad === p, () => change({ pad: p }))));
+    colorLabel.textContent = spec.button ? 'Background' : 'Colour';
+    colorBox.replaceChildren(...spec.colors.map((c) => {
+      const b = chip('', s.color === c, () => change({ color: c }));
+      b.innerHTML = `<i style="--sw:${COLORS[c]}"></i>${c}`;
+      b.setAttribute('aria-label', `${colorLabel.textContent} ${c}`);
+      return b;
+    }));
+  }
+
+  function change(patch) {
+    const s = state[selected];
+    const before = JSON.stringify(s);
+    Object.assign(s, patch);
+    if (JSON.stringify(s) !== before) edits += 1;
+    paint(selected);
+    renderPanel();
+    renderDiff();
+    renderNotes();
+  }
+
+  function select(key) {
+    selected = key;
+    renderPanel();
+  }
+
+  function retype(key) {
+    const el = els[key];
+    select(key);
+    el.setAttribute('contenteditable', 'true');
+    el.focus();
+    getSelection()?.selectAllChildren(el);
+    const done = (keep) => {
+      el.removeAttribute('contenteditable');
+      el.removeEventListener('keydown', onKey);
+      el.removeEventListener('blur', onBlur);
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (keep && text && text !== state[key].text) {
+        state[key].text = text;
+        edits += 1;
+        renderDiff();
+      }
+      paint(key);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); done(true); el.blur(); }
+      if (e.key === 'Escape') { e.preventDefault(); el.textContent = state[key].text; done(false); el.blur(); }
+    };
+    const onBlur = () => done(true);
+    el.addEventListener('keydown', onKey);
+    el.addEventListener('blur', onBlur);
+  }
+
+  for (const [key, el] of Object.entries(els)) {
+    SPEC[key].text = el.textContent.trim();
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `Select the ${key === 'body' ? 'paragraph' : key}`);
+    el.addEventListener('click', () => { if (el.getAttribute('contenteditable') !== 'true') select(key); });
+    el.addEventListener('dblclick', () => retype(key));
+    el.addEventListener('keydown', (e) => {
+      if (el.getAttribute('contenteditable') === 'true') return;
+      if (e.key === 'Enter') { e.preventDefault(); retype(key); }
+      if (e.key === ' ') { e.preventDefault(); select(key); }
+    });
+  }
+
+  $('[data-note-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = noteText.value.trim();
+    if (!text) { noteText.focus(); return; }
+    notes.push({ key: selected, text });
+    noteText.value = '';
+    renderNotes();
+    say('Note pinned. Claude reads it with the file and line.');
+  });
+
+  $('[data-reset]').addEventListener('click', () => {
+    reset();
+    edits = 0;
+    notes.length = 0;
+    for (const key of Object.keys(SPEC)) paint(key);
+    renderPanel();
+    renderDiff();
+    renderNotes();
+  });
+
+  reset();
+  for (const key of Object.keys(SPEC)) paint(key);
+  renderPanel();
+  renderDiff();
+}
