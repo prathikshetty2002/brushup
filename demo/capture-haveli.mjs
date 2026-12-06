@@ -103,9 +103,11 @@ await page.locator('#book p').scrollIntoViewIfNeeded();
 await sleep(500);
 await shot('checks');
 
-/* 4. Changes: a few real edits, then the diff Brushup wrote. */
-await retype(page.locator('#top a:visible', { hasText: 'See the rooms' }), 'Choose a room');
-await retype(page.locator('#rooms h3', { hasText: 'Fort View Room' }), 'Fort View Suite');
+/* 4. Changes: one clean edit on a fresh page, then the diff Brushup wrote. */
+await open();
+await retype(page.locator('#top a:visible', { hasText: 'See the rooms' }), 'Choose your room');
+await page.keyboard.press('Escape');
+await page.evaluate(() => window.scrollTo(0, 0));
 await tab('changes');
 await sleep(800);
 await page.locator('.chfile summary').first().click();

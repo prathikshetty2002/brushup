@@ -346,14 +346,14 @@ for (const t of ptabs) {
   });
 }
 
-// A real number under the hero: last week's npm downloads, shown only if the request works.
+// A real number under the hero: last month's npm downloads, shown only if the request works.
 const proof = document.querySelector('[data-npm]');
 if (proof) {
-  fetch('https://api.npmjs.org/downloads/point/last-week/brushup')
+  fetch('https://api.npmjs.org/downloads/point/last-month/brushup')
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d || !d.downloads) return;
-      proof.innerHTML = `<b>${d.downloads.toLocaleString('en')}</b> downloads on npm last week`;
+      proof.innerHTML = `<b>${d.downloads.toLocaleString('en')}</b> downloads on npm in the last month`;
       proof.hidden = false;
     })
     .catch(() => {});
