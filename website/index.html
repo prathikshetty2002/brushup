@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#8e3412" />
+    <meta name="theme-color" content="#e9874c" />
     <meta name="description" content="Brushup puts a design panel on your running app. Click an element, change it, and the edit is written straight into your JSX, HTML, CSS or Tailwind." />
     <meta property="og:title" content="Brushup: small UI fixes, zero tokens" />
     <meta property="og:description" content="A design panel for your running app. Every edit lands in your source code, and your coding agent gets the context for the rest." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/media/ink-hero-dark.webp" />
+    <meta property="og:image" content="/media/print-sunset-hero.webp" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Rozha+One&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" href="/media/ink-hero-dark.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/media/print-sunset-hero.webp" type="image/webp" />
     <title>Brushup: small UI fixes, zero tokens</title>
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/main.js"></script>
@@ -26,7 +26,7 @@
 
     <header class="site-header">
       <div class="wrap nav">
-        <a class="brand" href="#top"><img src="/brand/lockup-paper.svg" alt="Brushup" width="140" height="32" /></a>
+        <a class="brand" href="#top"><img src="/brand/lockup-ink.svg" alt="Brushup" width="140" height="32" /></a>
         <nav class="nav-links" aria-label="Main">
           <a href="#demo">Demo</a>
           <a href="#features">Features</a>
@@ -35,16 +35,16 @@
           <a href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">Guide</a>
         </nav>
         <a class="nav-gh" href="https://github.com/prathikshetty2002/brushup">GitHub</a>
-        <a class="btn btn-paper btn-small" href="#install">Install</a>
+        <a class="btn btn-night btn-small" href="#install">Install</a>
       </div>
     </header>
 
     <main id="main">
       <section class="hero" id="top">
         <div class="hero-stage" aria-hidden="true">
-          <img class="hero-img" src="/media/ink-hero-dark.webp" alt="" width="1500" height="844" />
+          <img class="hero-img" src="/media/print-sunset-hero.webp" alt="" width="1672" height="941" />
           <div class="select-box">
-            <span class="select-tag">‹Chhatri› Palace.tsx:12</span>
+            <span class="select-tag">‹Arch› Palace.tsx:12</span>
             <i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i>
           </div>
         </div>
@@ -54,8 +54,8 @@
             <h1><span>Small UI fixes.</span> <span>Zero tokens.</span></h1>
             <p class="lede">Brushup puts a design panel on your running app. Change what you see and it is written into your code, no prompt needed. Claude gets only the work that needs real code.</p>
             <div class="hero-actions">
-              <a class="btn btn-paper" href="#install">Install Brushup</a>
-              <button class="btn btn-night" type="button" data-copy-from="#agent-prompt" data-copied="Prompt copied. Paste it into Claude Code.">Let your agent install it</button>
+              <a class="btn btn-night" href="#install">Install Brushup</a>
+              <button class="btn btn-paper" type="button" data-copy-from="#agent-prompt" data-copied="Prompt copied. Paste it into Claude Code.">Let your agent install it</button>
             </div>
             <p class="hero-proof" data-npm hidden></p>
           </div>
@@ -71,7 +71,7 @@
               <button type="button" data-v="sand" aria-pressed="true" aria-label="sand" style="--sw:#fbeedb"></button><button type="button" data-v="saffron" aria-label="saffron" style="--sw:#e8a33d"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
             </div>
             <pre class="fc-diff" data-hero-diff><span>  className="p-6 bg-sand"</span></pre>
-            <p class="fc-hint">Click a step or colour to edit the dome. <a href="#try">More in the playground</a></p>
+            <p class="fc-hint">Click a step or colour to edit the arch. <a href="#try">More in the playground</a></p>
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@
             </dl>
           </div>
           <div class="feature-stage">
-          <img class="stage-art" src="/media/ink-fort.webp" alt="" width="1672" height="941" loading="lazy" />
+          <img class="stage-art" src="/media/print-arch.webp" alt="" width="1672" height="941" loading="lazy" />
           <div class="feature-card">
             <div class="fcard-head">
               <div><p class="fcard-title">Kesar Mahal</p><p class="fcard-sub">examples/haveli</p></div>
@@ -206,7 +206,7 @@
           <div class="faq-intro">
             <h2 id="faq-title">Questions.</h2>
             <p>Anything else is in <a class="link" href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">the guide</a>.</p>
-            <figure class="faq-art" aria-hidden="true"><img src="/media/ink-dome.webp" alt="" width="640" height="760" loading="lazy" /></figure>
+            <figure class="faq-art" aria-hidden="true"><img src="/media/print-dome.webp" alt="" width="380" height="450" loading="lazy" /></figure>
           </div>
           <div class="faq-list">
             <details open>
@@ -230,13 +230,8 @@
       </section>
 
       <section class="install" id="install" aria-labelledby="install-title">
-        <img class="install-art" src="/media/ink-arch-dark.webp" alt="" width="1672" height="941" loading="lazy" />
+        <img class="install-art" src="/media/print-sunset.webp" alt="" width="1672" height="941" loading="lazy" />
         <div class="wrap install-grid">
-          <div class="install-copy">
-            <h2 id="install-title">Install it your way.</h2>
-            <p>Run one command yourself, or hand Claude a prompt that sets Brushup up and fixes what it finds. Works with Next.js, Vite with React, and plain HTML.</p>
-            <p class="install-meta">Node.js 20.9 or newer. Free and MIT licensed.</p>
-          </div>
           <div class="setup">
             <div class="setup-tabs" role="tablist" aria-label="How to install">
               <button type="button" role="tab" id="tab-self" aria-controls="panel-self" aria-selected="true" data-setup-tab>Install it yourself</button>
@@ -270,6 +265,11 @@
               </div>
             </div>
           </div>
+          <div class="install-copy">
+            <h2 id="install-title">Install it your way.</h2>
+            <p>Run one command yourself, or hand Claude a prompt that sets Brushup up and fixes what it finds. Works with Next.js, Vite with React, and plain HTML.</p>
+            <p class="install-meta">Node.js 20.9 or newer. Free and MIT licensed.</p>
+          </div>
         </div>
       </section>
     </main>
@@ -286,7 +286,7 @@
           <div><h2>Source</h2><a href="https://github.com/prathikshetty2002/brushup">GitHub</a><a href="https://www.npmjs.com/package/brushup">npm</a></div>
         </nav>
       </div>
-      <div class="footer-art" aria-hidden="true"><img src="/media/ink-sunset.webp" alt="" width="1672" height="941" loading="lazy" /></div>
+      <div class="footer-art" aria-hidden="true"><img src="/media/print-fort.webp" alt="" width="1672" height="941" loading="lazy" /></div>
       <div class="footer-base"><div class="wrap"><span>MIT licensed.</span><span>Made for people who care about the last few pixels.</span></div></div>
     </footer>
 
