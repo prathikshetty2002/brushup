@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.13
+
+- **The website moved to https://brushup.site.** The npm page, README and package homepage link there; the old address still works.
+- **`brushup --help`** (also `-h` and `help`) prints the usage, which now lists `brushup stats`, instead of reporting "Not a file".
+- **Dependency update.** The lockfile picks up the patched `cross-spawn` (pulled in by the MCP SDK), so `npm audit` is clean.
+
 ## 0.1.12
 
 - **A website and a new example.** Brushup has a site at https://brushup.site with a live demo, a panel you can try in the browser, and a copyable prompt that has your agent install and set up Brushup. The new **Kesar Mahal** example (`examples/haveli`), a made-up heritage hotel in halftone print style, is the one the README pictures and walkthrough now use. It has the same deliberate Checks problems to find as Cadence.
