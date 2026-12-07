@@ -112,6 +112,9 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
   --dot: 8px;
 }
 .hero-img.is-printed { -webkit-mask: none; mask: none; }
+/* desktop: a faint left-side sky wash under the copy; the print on the right stays untouched */
+.hero-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 22% 38%, rgb(240 160 110 / 0.55), rgb(240 160 110 / 0) 70%); }
 .hero { --copy: min(640px, 46vw); --edge: calc(max(var(--gutter), (100% - var(--wrap)) / 2) + var(--copy)); }
 
 .select-box {
