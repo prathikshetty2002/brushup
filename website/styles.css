@@ -94,6 +94,16 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
 .nav-links { display: flex; gap: 28px; margin-inline: auto; font-weight: 500; }
 .nav-links a, .nav-gh { color: var(--night); text-decoration: none; padding: 8px 0; font-weight: 600; }
 .nav-links a:hover, .nav-gh:hover { text-decoration: underline; text-underline-offset: 6px; }
+.nav-toggle { display: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--night); cursor: pointer; place-content: center; gap: 4px; }
+.nav-toggle span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--paper); transition: transform 200ms ease, opacity 200ms ease; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.nav-toggle:focus-visible, .nav-menu a:focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
+.nav-menu { display: grid; margin-top: 8px; padding: 8px; border-radius: 24px; background: rgb(251 238 219 / 0.97); backdrop-filter: blur(8px); box-shadow: 0 12px 32px -14px rgb(42 18 8 / 0.55); }
+.nav-menu[hidden] { display: none; }
+.nav-menu a { padding: 12px 14px; border-radius: 14px; color: var(--night); font-weight: 600; text-decoration: none; }
+.nav-menu a:hover { background: rgb(29 27 23 / 0.06); }
 
 /* Hero: full bleed one-ink print, copy on the flat ink at the left */
 .hero {
@@ -397,7 +407,9 @@ section { position: relative; }
 /* Tablet */
 @media (max-width: 1020px) {
   .nav-links { display: none; }
-  .nav-gh { margin-left: auto; }
+  .nav-toggle { display: grid; }
+  .nav-gh { display: none; }
+  .nav-install { margin-left: auto; }
   .hero-card { display: none; }
   .faq-art { flex: none; max-width: 260px; min-height: 0; aspect-ratio: 1 / 1.15; }
   .section-head, .faq-grid, .install-grid { grid-template-columns: 1fr; }
@@ -427,7 +439,8 @@ section { position: relative; }
   .select-box { display: none; }
   .hero-actions .btn { flex: 1 1 100%; }
   .nav-gh { display: none; }
-  .nav .btn { margin-left: auto; }
+  .nav-install { display: none; }
+  .nav-toggle { margin-left: auto; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
   /* phones: the print keeps its own shape as a band along the bottom, text sits on the sky's own colour */

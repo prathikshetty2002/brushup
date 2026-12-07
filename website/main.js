@@ -358,3 +358,19 @@ if (proof) {
     })
     .catch(() => {});
 }
+
+// Phone and tablet menu.
+const navToggle = document.querySelector('[data-nav-toggle]');
+const navMenu = document.querySelector('[data-nav-menu]');
+function setMenu(open) {
+  navToggle.setAttribute('aria-expanded', String(open));
+  navMenu.hidden = !open;
+}
+navToggle?.addEventListener('click', () => setMenu(navMenu.hidden));
+navMenu?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !navMenu.hidden) { setMenu(false); navToggle.focus(); }
+});
+document.addEventListener('click', (e) => {
+  if (!navMenu.hidden && !e.target.closest('.site-header')) setMenu(false);
+});
