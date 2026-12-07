@@ -447,6 +447,10 @@ section { position: relative; }
   .install { padding-bottom: 430px; background: #eec29b; }
   .install-art { top: auto; bottom: 0; height: 640px; object-position: 26% 100%; }
   .install-art { -webkit-mask: linear-gradient(transparent, #000 30%); mask: linear-gradient(transparent, #000 30%); }
+  /* the top of the same print, faint, behind the heading so the section reads as one picture */
+  .install::before { content: ''; position: absolute; inset: 0 0 auto; height: 380px; pointer-events: none; opacity: 0.4;
+    background: url('/media/print-camel-fort.webp') 0 0 / auto 640px no-repeat;
+    -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
   .install-copy { padding-left: 0; }
   .install { min-height: 0; }
   .fcard-tabs { width: 100%; }
