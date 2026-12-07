@@ -289,27 +289,28 @@ if (mini) {
   renderDiff();
 }
 
-// The hero's Palace.tsx card: padding grows the selection, colour tints what is selected, and the line updates.
+// The hero's Hero.tsx card: size and colour restyle the headline, and the line updates.
 const heroCard = document.querySelector('[data-hero-card]');
 if (heroCard) {
-  const box = document.querySelector('.select-box');
+  const title = document.querySelector('[data-hero-title]');
   const heroDiff = heroCard.querySelector('[data-hero-diff]');
   const saved = heroCard.querySelector('[data-hero-saved]');
-  const TINT = { sand: 'transparent', saffron: '#e8a33d', rose: '#c8185e', teal: '#155e68' };
-  const hero = { pad: '6', color: 'sand' };
+  const SCALE = { '5xl': 0.72, '6xl': 0.86, '7xl': 1, '8xl': 1.14 };
+  const INK = { night: '#2a1208', laterite: '#8e3412', rose: '#c8185e', teal: '#155e68' };
+  const hero = { size: '7xl', color: 'night' };
   const pick = (group, key) => heroCard.querySelector(group).addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b));
     hero[key] = b.dataset.v;
-    box.style.setProperty('--grow', `${(Number(hero.pad) - 6) * 4}px`);
-    box.style.setProperty('--tint', TINT[hero.color]);
-    const was = 'className="p-6 bg-sand"';
-    const now = `className="p-${hero.pad} bg-${hero.color}"`;
+    title.style.setProperty('--title-scale', SCALE[hero.size]);
+    title.style.color = INK[hero.color];
+    const was = 'className="text-7xl text-night"';
+    const now = `className="text-${hero.size} text-${hero.color}"`;
     heroDiff.innerHTML = was === now ? `<span>  ${was}</span>` : `<span class="del">- ${was}</span><span class="add">+ ${now}</span>`;
     saved.innerHTML = '<i></i>Saved';
   });
-  pick('[data-hero-pads]', 'pad');
+  pick('[data-hero-sizes]', 'size');
   pick('[data-hero-colors]', 'color');
 }
 

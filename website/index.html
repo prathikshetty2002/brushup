@@ -37,7 +37,6 @@
           <a href="#features">Features</a>
           <a href="#try">Try it</a>
           <a href="#compare">Compare</a>
-          <a href="#compare">Compare</a>
         <a href="#faq">Questions</a>
           <a href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">Guide</a>
         </nav>
@@ -62,15 +61,11 @@
       <section class="hero" id="top">
         <div class="hero-stage" aria-hidden="true">
           <img class="hero-img" src="/media/print-sunset-hero.webp" srcset="/media/print-sunset-hero.webp 1672w, /media/print-sunset-hero-2x.webp 3344w" sizes="max(100vw, 177.7vh)" alt="" width="1672" height="941" />
-          <div class="select-box">
-            <span class="select-tag">‹Arch› Palace.tsx:12</span>
-            <i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i>
-          </div>
         </div>
 
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <h1><span>Small UI fixes.</span> <span>Zero tokens.</span></h1>
+            <h1 data-hero-title><span>Small UI fixes.</span> <span>Zero tokens.</span><span class="select-box" aria-hidden="true"><span class="select-tag">‹h1› Hero.tsx:8</span><i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i></span></h1>
             <p class="lede hero-lede">Brushup puts a design panel on your running app. Change what you see and it is written into your code, no prompt needed. Claude gets only the work that needs real code.</p>
             <div class="hero-actions">
               <a class="btn btn-night" href="#install">Install Brushup</a>
@@ -80,17 +75,17 @@
           </div>
 
           <div class="float-card hero-card" data-hero-card>
-            <div class="fc-head"><span class="fc-title">Palace.tsx</span><span class="fc-saved" data-hero-saved><i></i>Try me</span></div>
-            <p class="fc-label" id="hp-label">Padding</p>
-            <div class="mini-steps" role="group" aria-labelledby="hp-label" data-hero-pads>
-              <button type="button" data-v="4">16</button><button type="button" data-v="6" aria-pressed="true">24</button><button type="button" data-v="8">32</button><button type="button" data-v="12">48</button>
+            <div class="fc-head"><span class="fc-title">Hero.tsx</span><span class="fc-saved" data-hero-saved><i></i>Try me</span></div>
+            <p class="fc-label" id="hp-label">Text size</p>
+            <div class="mini-steps" role="group" aria-labelledby="hp-label" data-hero-sizes>
+              <button type="button" data-v="5xl">5xl</button><button type="button" data-v="6xl">6xl</button><button type="button" data-v="7xl" aria-pressed="true">7xl</button><button type="button" data-v="8xl">8xl</button>
             </div>
             <p class="fc-label" id="hc-label">Colour</p>
             <div class="mini-swatches" role="group" aria-labelledby="hc-label" data-hero-colors>
-              <button type="button" data-v="sand" aria-pressed="true" aria-label="sand" style="--sw:#fbeedb"></button><button type="button" data-v="saffron" aria-label="saffron" style="--sw:#e8a33d"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
+              <button type="button" data-v="night" aria-pressed="true" aria-label="night" style="--sw:#2a1208"></button><button type="button" data-v="laterite" aria-label="laterite" style="--sw:#8e3412"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
             </div>
-            <pre class="fc-diff" data-hero-diff><span>  className="p-6 bg-sand"</span></pre>
-            <p class="fc-hint">Click a step or colour to edit the arch. <a href="#try">More in the playground</a></p>
+            <pre class="fc-diff" data-hero-diff><span>  className="text-7xl text-night"</span></pre>
+            <p class="fc-hint">Click a size or colour to edit the headline. <a href="#try">More in the playground</a></p>
           </div>
         </div>
       </section>
