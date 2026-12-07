@@ -1,6 +1,6 @@
 {
   "name": "brushup",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "type": "module",
   "description": "A visual canvas for touching up agent-generated UI on the page itself. Edits are written back to your HTML/CSS, React and Tailwind source, and Claude Code can read your notes over MCP.",
   "scripts": {
@@ -78,7 +78,7 @@
     "type": "git",
     "url": "git+https://github.com/prathikshetty2002/brushup.git"
   },
-  "homepage": "https://github.com/prathikshetty2002/brushup#readme",
+  "homepage": "https://brushup-site-phi.vercel.app",
   "bugs": {
     "url": "https://github.com/prathikshetty2002/brushup/issues"
   },

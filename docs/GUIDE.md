@@ -10,7 +10,7 @@ Brushup is a visual canvas that sits on your running app. It gives you three way
 
 Everything is written to your real source files (Tailwind classes, JSX, CSS), as small diffs you can review in git.
 
-> Watch it first: the [60-second walkthrough](https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.mp4) (real Chrome, real edits on the [Cadence example](../examples/cadence)). How it was made is at the end of this guide.
+> Watch it first: the [60-second walkthrough](https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.mp4) (real Chrome, real edits on the [Kesar Mahal example](../examples/haveli)). How it was made is at the end of this guide.
 
 ---
 
@@ -247,12 +247,11 @@ Tested by hand on Linux with Chrome, and in CI on Windows, macOS and three brows
 
 ## Appendix: how the demo was made
 
-The pictures and the walkthrough in the README are made by three scripts you can run yourself. They need Chrome and ffmpeg, and the Cadence example running (`cd examples/cadence && npm install && npx vite --port 5301`):
+The pictures and the walkthrough in the README are made by two scripts you can run yourself. They need Chrome and ffmpeg, and the Kesar Mahal example installed (`cd examples/haveli && npm install`). Each runs on a throwaway copy of the example with its own git repo, so your files are never touched:
 
 ```bash
-node demo/capture-screenshots.mjs   # the screenshots, at 2x
-node demo/record-demo.mjs           # the walkthrough video
-bash demo/make-media.sh             # encodes them into docs/media
+node demo/capture-haveli.mjs   # the screenshots, at 2x, into demo/out/haveli-shots
+node demo/record-haveli.mjs    # the walkthrough video, into demo/out/brushup-demo.mp4
 ```
 
 Chrome is driven for real: every edit is written to the example's source, and the example is put back with `git checkout` afterwards. The cursor, click ripples and captions are drawn over the page for the recording only. The one thing staged is the agent's reply in the Notes picture, which is written into the notes file by the script, not by a live Claude run.

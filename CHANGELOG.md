@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12
+
+- **A website and a new example.** Brushup has a site at https://brushup-site-phi.vercel.app with a live demo, a panel you can try in the browser, and a copyable prompt that has your agent install and set up Brushup. The new **Kesar Mahal** example (`examples/haveli`), a made-up heritage hotel in halftone print style, is the one the README pictures and walkthrough now use. It has the same deliberate Checks problems to find as Cadence.
+- **The README and the npm page** show the new site, walkthrough and screenshots, and the package's homepage now points to the website.
+
 ## 0.1.11
 
 - **Text size and spacing pickers (Tailwind projects).** A row of named sizes (`xs` to `9xl`) under Size, the current one highlighted: click one to write `text-3xl` in place of the old size, with its own line-height, instead of `text-[60px]`. A row of spacing steps (0, 4, 8, 12, 16, 24, 32, 48, 64, 96 px) under the margin and padding box: click a box, then a step, and it is written as `mt-12`. Sizes and spacing your theme adds (`--text-display`, `--spacing-gutter` in Tailwind 4's `@theme`) show up as extra chips and are written by name (`text-display`, `px-gutter`), only if the page actually defines them. They appear only when the server reports a Tailwind project, so plain HTML and CSS projects are unchanged.

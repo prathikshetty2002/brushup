@@ -7,36 +7,40 @@
 
 # Brushup
 
-A visual canvas that runs next to your coding agent. Click anything on your running app, change it, and the edit is written straight into your source.
+**Small UI fixes. Zero tokens.** A visual canvas that runs next to your coding agent. Click anything on your running app, change it, and the edit is written straight into your source.
+
+**[Website and live demo](https://brushup-site-phi.vercel.app)** · [Guide](docs/GUIDE.md) · [Example project](examples/haveli)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.gif" alt="Brushup on a React and Tailwind landing page: retyping a headline, resizing a button, and fixing a contrast problem from the Checks tab" width="860">
+  <img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.gif" alt="Brushup on the Kesar Mahal example: retyping a headline, resizing a button, and fixing a contrast problem from the Checks tab" width="860">
 </p>
-<p align="center"><sub>Brushup on the <a href="examples/cadence">Cadence example</a> (React, Vite, Tailwind). <a href="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.mp4">Watch the full 60-second walkthrough</a>.</sub></p>
+<p align="center"><sub>Brushup on the <a href="examples/haveli">Kesar Mahal example</a> (React, Vite, Tailwind). <a href="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.mp4">Watch the full 60-second walkthrough</a>.</sub></p>
 
 1. **Trivial changes never touch an LLM.** Drag, resize, retype and re-space elements on the canvas; the edit is written straight into your source (HTML, CSS, JSX, Tailwind). No prompt, no screenshot, no tokens.
 2. **Notes make Claude's changes better.** Pin a note on an element, a section or a component. Claude reads `.brushup/notes.md`, which says what you want and exactly which file and line it lives in.
 
 When your agent changes the code, the canvas updates in place.
 
-**New here? Read the [step-by-step guide](docs/GUIDE.md)** (setup, the three workflows with Claude Code, troubleshooting), or run the [Cadence example](examples/cadence) and try it on a real-looking site in two minutes.
+**New here? Read the [step-by-step guide](docs/GUIDE.md)** (setup, the three workflows with Claude Code, troubleshooting), or run the [Kesar Mahal example](examples/haveli) and try it on a real-looking site in two minutes. You can also [try the panel in your browser](https://brushup-site-phi.vercel.app/#try) without installing anything.
 
 ## What it looks like
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/hero.png" alt="A headline selected on a landing page, with the Brushup panel showing its type, spacing and layout" width="900">
+  <a href="https://brushup-site-phi.vercel.app"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/site.jpg" alt="The Brushup website: Small UI fixes. Zero tokens., over a halftone print of a sandstone palace at sunset" width="900"></a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/hero.jpg" alt="A headline selected on the Kesar Mahal example, with the Brushup Style panel showing its size, colour and Tailwind text-size chips" width="900">
 </p>
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/style.png" alt="The Style tab"><br><sub><b>Style.</b> Type, spacing and layout for whatever you select. Edits become Tailwind classes.</sub></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/layers.png" alt="The Layers tab"><br><sub><b>Layers.</b> The page as a tree, with component names. Search it, reorder, wrap.</sub></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/checks.png" alt="The Checks tab"><br><sub><b>Checks.</b> Accessibility and design problems, the standard behind each, and a fix.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/changes.png" alt="A button retyped to Choose your room, beside the one-line diff in Hero.tsx"><br><sub><b>Edit on the page.</b> Retype a button and Brushup changes that one line in <code>Hero.tsx</code>. Sizes and colours come from your Tailwind theme.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/checks.png" alt="A faint line under the booking bar and the Checks tab explaining its contrast"><br><sub><b>Checks.</b> Accessibility and design problems, the standard behind each, and a one-click fix.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/notes.png" alt="The Notes tab with a note and an agent's reply"><br><sub><b>Notes.</b> Pin a request for Claude on an element; its reply shows up here. (The reply in this picture is staged.)</sub></td>
-    <td valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/image.png" alt="The Image section for a photo with no alt text"><br><sub><b>Images.</b> Swap a file into your project and write the alt text.</sub></td>
-    <td valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/changes.png" alt="The Changes tab showing a one-line diff"><br><sub><b>Changes.</b> The git diff of what Brushup wrote: one line per edit.</sub></td>
+    <td valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/notes.png" alt="A note pinned to the booking form asking for a date picker"><br><sub><b>Notes for Claude.</b> Pin work that needs real code; Claude gets the file, line and element.</sub></td>
+    <td valign="top"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/layers.png" alt="The Layers tab"><br><sub><b>Layers.</b> The page as a tree, with component names. Search it, reorder, wrap.</sub></td>
   </tr>
 </table>
 
