@@ -67,12 +67,19 @@ if (args[0] === 'stats') {
   process.exit(0);
 }
 
+const usage = 'Usage: brushup <page.html> [--port 4321]\n       brushup init [project-folder] [--mcp] [--agents] [--no-wire] [--no-install] [--share-notes]   (set up a project, installing brushup if needed: CLAUDE.md, Next/Vite wiring; --mcp registers the MCP server; --agents also sets up AGENTS.md and Cursor)\n       brushup stats [project-folder]   (canvas edits so far and the tokens they saved, an estimate)';
+
+if (['--help', '-h', 'help'].includes(args[0] ?? '')) {
+  console.log(usage);
+  process.exit(0);
+}
+
 const portFlag = args.indexOf('--port');
 const port = portFlag >= 0 ? Number(args.splice(portFlag, 2)[1]) : 4321;
 const file = args[0];
 
 if (!file || !Number.isInteger(port)) {
-  console.error('Usage: brushup <page.html> [--port 4321]\n       brushup init [project-folder] [--mcp] [--agents] [--no-wire] [--no-install] [--share-notes]   (set up a project, installing brushup if needed: CLAUDE.md, Next/Vite wiring; --mcp registers the MCP server; --agents also sets up AGENTS.md and Cursor)');
+  console.error(usage);
   process.exit(1);
 }
 
