@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotesStore, renderNotesMarkdown, sanitizeNote } from '../src/server/notes';
 
 let dir: string;
@@ -62,8 +62,8 @@ describe('NotesStore', () => {
     store.watch((list) => seen.push(...list.map((x) => x.status)));
     await new Promise((r) => setTimeout(r, 300));
     await writeFile(path.join(dir, '.brushup', 'notes.json'), JSON.stringify([{ ...n, status: 'done' }]));
-    await new Promise((r) => setTimeout(r, 800));
-    expect(seen).toContain('done');
+    // file watchers are slow on busy Windows and macOS runners: poll instead of a fixed wait
+    await vi.waitFor(() => expect(seen).toContain('done'), { timeout: 5000, interval: 100 });
   });
 
   it('watches from a project that has no .brushup folder yet, and sees an agent\'s reply to a note saved later', async () => {
@@ -73,8 +73,7 @@ describe('NotesStore', () => {
     const [n] = await store.save({ text: 'first', anchor }); // the canvas saves first; that write is ours and not echoed
     await new Promise((r) => setTimeout(r, 500));
     await new NotesStore(dir).save({ ...n, status: 'done', reply: 'Done in page.tsx' }); // an agent, in another process
-    await new Promise((r) => setTimeout(r, 1000));
-    expect(seen).toContain('Done in page.tsx');
+    await vi.waitFor(() => expect(seen).toContain('Done in page.tsx'), { timeout: 5000, interval: 100 });
   });
 
   it('does not echo its own writes to the watcher', async () => {
