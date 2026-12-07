@@ -191,6 +191,7 @@ section { position: relative; }
 /* Demo: steps beside the video */
 .demo { padding: var(--section) 0; }
 .demo-title { margin-bottom: 40px; }
+.phone-lede { display: none; }
 .demo-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
 .demo-copy { display: grid; gap: 22px; justify-items: start; }
 .demo-copy > p { color: var(--text-soft); font-size: 1.125rem; }
@@ -407,19 +408,21 @@ section { position: relative; }
 @media (max-width: 640px) {
   body { font-size: 1rem; }
   /* phones: one tall print behind everything; smaller copy sits in the sky above the camel and sun */
-  /* phones: the whole print at its own shape as a band under the copy, like the footer */
-  .hero { height: auto; container-type: normal; padding: 0 0 calc(100vw * 941 / 1672 + 16px); background: #d56039; }
-  .hero-inner { height: auto; padding-top: 108px; padding-bottom: 0; }
+  /* phones: the print fills the hero but stays short, so it is zoomed in as little as possible */
+  .hero { height: 660px; container-type: normal; padding: 0; }
+  .hero-inner { height: auto; padding-top: 108px; }
   .hero-copy { padding: 0; max-width: none; gap: 22px; }
   .hero h1 { font-size: 2.25rem; line-height: 1.12; }
-  .hero .lede { font-size: 1rem; line-height: 1.6; }
+  .hero .lede { font-size: 0.95rem; line-height: 1.65; }
   .hero-actions { gap: 12px; }
   .hero-actions .btn { min-height: 44px; padding-block: 10px; }
-  .hero-stage { top: auto; bottom: 0; left: 0; transform: none; width: 100%; height: auto; aspect-ratio: 1672 / 941; }
-  .hero-img { object-fit: cover; }
+  .hero-stage { top: 0; left: 0; transform: none; width: 100%; height: 100%; aspect-ratio: auto; }
+  .hero-img { object-fit: cover; object-position: 11% 100%; }
   /* the same faint glow as desktop, shaped to the stacked copy */
-  /* phones: the intro paragraph moves below the hero; the print's top edge fades into the sky colour */
-  .hero-stage::after { background: linear-gradient(#d56039, rgb(213 96 57 / 0) 20%); }
+  /* phones: the intro paragraph moves below the hero so the print stays clear; only a faint glow behind the title */
+  .hero-lede { display: none; }
+  .hero-stage::after { background: radial-gradient(ellipse 90% 22% at 35% 17%, rgb(240 160 110 / 0.5), rgb(240 160 110 / 0) 75%); }
+  .phone-lede { display: block; font-size: 1.125rem; line-height: 1.6; color: var(--night); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid rgb(29 27 23 / 0.12); }
   .hero .lede { font-weight: 500; text-shadow: none; }
   .select-box { display: none; }
   .hero-actions .btn { flex: 1 1 100%; }
