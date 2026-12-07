@@ -414,7 +414,10 @@ section { position: relative; }
   .nav .btn { margin-left: auto; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
-  .install-art { object-position: 62% 0%; }
+  /* phones: the print keeps its own shape as a band along the bottom, text sits on the sky's own colour */
+  .install { padding-bottom: calc(100vw * 0.5628 + 24px); background: #f6dcc0; }
+  .install-art { top: auto; bottom: 0; height: auto; aspect-ratio: 1672 / 941; object-position: 50% 0%; }
+  .install-art { -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%); }
   .install-copy { padding-left: 0; }
   .install { min-height: 0; }
   .fcard-tabs { width: 100%; }
