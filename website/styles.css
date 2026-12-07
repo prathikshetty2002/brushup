@@ -317,9 +317,9 @@ section { position: relative; }
 /* FAQ: an arched window onto the courtyard, questions as cards */
 /* How it compares */
 .compare { position: relative; overflow: hidden; isolation: isolate; padding: var(--section) 0; background: var(--sand-2); }
-/* the painted-arch print, faint, so the table card sits on a printed page */
+/* the lower courtyard (arcades, not the dome the Questions arch shows), faint, so the table sits on a printed page */
 .compare::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
-  background: url('/media/print-arch.webp') 50% 100% / cover no-repeat; }
+  background: url('/media/print-courtyard-arch.webp') 50% 88% / cover no-repeat; }
 .compare .section-head { margin-bottom: 40px; }
 .compare-scroll { overflow-x: auto; border-radius: 20px; background: var(--paper); box-shadow: 0 18px 40px -28px rgb(42 18 8 / 0.5); }
 .compare-scroll:focus-visible { outline: 2px solid var(--night); outline-offset: 3px; }
