@@ -443,10 +443,10 @@ section { position: relative; }
   .nav-toggle { margin-left: auto; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
-  /* phones: a tall band of the print under the card, cropped to the camel and fort rather than shrunk */
-  .install { padding-bottom: 404px; background: #f6dcc0; }
-  .install-art { top: auto; bottom: 0; height: 380px; object-position: 18% 100%; }
-  .install-art { -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); }
+  /* phones: the print at close to its own scale fills the lower part, its sky colour carries on up behind the heading */
+  .install { padding-bottom: 430px; background: #eec29b; }
+  .install-art { top: auto; bottom: 0; height: 640px; object-position: 26% 100%; }
+  .install-art { -webkit-mask: linear-gradient(transparent, #000 30%); mask: linear-gradient(transparent, #000 30%); }
   .install-copy { padding-left: 0; }
   .install { min-height: 0; }
   .fcard-tabs { width: 100%; }
