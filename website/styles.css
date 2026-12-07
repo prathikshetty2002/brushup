@@ -425,7 +425,8 @@ section { position: relative; }
   .app-body { min-height: 420px; padding: 20px; background-position: 15% 100%; }
   .mh-title { font-size: 2.25rem; }
   h2 span { display: inline; }
-  .faq-art { max-width: 200px; }
+  /* phones: the code output boxes and the arch only add noise */
+  .outputs, .faq-art, .desk-only { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
