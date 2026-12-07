@@ -197,6 +197,7 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
 section { position: relative; }
 .section-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 64px; align-items: end; margin-bottom: 48px; }
 .section-head p { color: var(--text-soft); max-width: 30rem; font-size: 1.125rem; }
+.section-head p.try-scope { font-size: 0.9375rem; max-width: 34rem; margin-top: 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--saffron); }
 
 /* Demo: steps beside the video */
 .demo { padding: var(--section) 0; }
