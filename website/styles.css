@@ -315,6 +315,24 @@ section { position: relative; }
 .diff .add mark { text-decoration-color: #6fd19c; }
 
 /* FAQ: an arched window onto the courtyard, questions as cards */
+/* How it compares */
+.compare { padding: var(--section) 0; background: var(--sand-2); }
+.compare .section-head { margin-bottom: 40px; }
+.compare-scroll { overflow-x: auto; border-radius: 20px; background: var(--paper); box-shadow: 0 18px 40px -28px rgb(42 18 8 / 0.5); }
+.compare-scroll:focus-visible { outline: 2px solid var(--night); outline-offset: 3px; }
+.compare-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9375rem; color: var(--text-soft); }
+.compare-table th, .compare-table td { padding: 18px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid rgb(42 18 8 / 0.08); }
+.compare-table tbody tr:last-child > * { border-bottom: 0; }
+.compare-table thead th { font-weight: 700; color: var(--night); font-size: 1rem; }
+.compare-table tbody th { font-weight: 600; color: var(--night); width: 24%; }
+.compare-table .is-us { background: rgb(232 163 61 / 0.14); color: var(--night); }
+.compare-table thead .is-us { background: var(--ink); color: var(--paper); border-radius: 0; }
+.compare-table b { font-weight: 700; }
+.compare-table .yes { color: var(--ink); }
+.compare-table .no { color: var(--night); }
+.compare-note { margin-top: 20px; color: var(--text-soft); }
+.compare-swipe { display: none; margin: -24px 0 12px; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+
 .faq { padding: var(--section) 0; background: var(--paper); }
 .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: stretch; }
 .faq-intro { display: flex; flex-direction: column; gap: 14px; }
@@ -460,6 +478,10 @@ section { position: relative; }
   h2 span { display: inline; }
   /* phones: the code output boxes and the arch only add noise */
   .outputs, .faq-art, .desk-only { display: none; }
+  .compare-swipe { display: block; }
+  .compare-table { min-width: 640px; font-size: 0.875rem; }
+  .compare-table th, .compare-table td { padding: 14px; }
+  .compare-table tbody th, .compare-table thead td { position: sticky; left: 0; z-index: 1; background: var(--paper); width: 132px; min-width: 132px; box-shadow: 1px 0 0 rgb(42 18 8 / 0.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
