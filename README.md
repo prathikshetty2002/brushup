@@ -9,7 +9,7 @@
 
 **Small UI fixes. Zero tokens.** A visual canvas that runs next to your coding agent. Click anything on your running app, change it, and the edit is written straight into your source.
 
-**[Website and live demo](https://brushup-site.vercel.app)** · [Guide](docs/GUIDE.md) · [Example project](examples/haveli)
+**[Website and live demo](https://brushup.site)** · [Guide](docs/GUIDE.md) · [Example project](examples/haveli)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/brushup-demo.gif" alt="Brushup on the Kesar Mahal example: retyping a headline, resizing a button, and fixing a contrast problem from the Checks tab" width="860">
@@ -21,12 +21,12 @@
 
 When your agent changes the code, the canvas updates in place.
 
-**New here? Read the [step-by-step guide](docs/GUIDE.md)** (setup, the three workflows with Claude Code, troubleshooting), or run the [Kesar Mahal example](examples/haveli) and try it on a real-looking site in two minutes. You can also [try the panel in your browser](https://brushup-site.vercel.app/#try) without installing anything.
+**New here? Read the [step-by-step guide](docs/GUIDE.md)** (setup, the three workflows with Claude Code, troubleshooting), or run the [Kesar Mahal example](examples/haveli) and try it on a real-looking site in two minutes. You can also [try the panel in your browser](https://brushup.site/#try) without installing anything.
 
 ## What it looks like
 
 <p align="center">
-  <a href="https://brushup-site.vercel.app"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/site.jpg" alt="The Brushup website: Small UI fixes. Zero tokens., over a halftone print of a sandstone palace at sunset" width="900"></a>
+  <a href="https://brushup.site"><img src="https://raw.githubusercontent.com/prathikshetty2002/brushup/main/docs/media/site.jpg" alt="The Brushup website: Small UI fixes. Zero tokens., over a halftone print of a sandstone palace at sunset" width="900"></a>
 </p>
 
 <p align="center">

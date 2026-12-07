@@ -2,7 +2,7 @@
 
 ## 0.1.12
 
-- **A website and a new example.** Brushup has a site at https://brushup-site.vercel.app with a live demo, a panel you can try in the browser, and a copyable prompt that has your agent install and set up Brushup. The new **Kesar Mahal** example (`examples/haveli`), a made-up heritage hotel in halftone print style, is the one the README pictures and walkthrough now use. It has the same deliberate Checks problems to find as Cadence.
+- **A website and a new example.** Brushup has a site at https://brushup.site with a live demo, a panel you can try in the browser, and a copyable prompt that has your agent install and set up Brushup. The new **Kesar Mahal** example (`examples/haveli`), a made-up heritage hotel in halftone print style, is the one the README pictures and walkthrough now use. It has the same deliberate Checks problems to find as Cadence.
 - **The README and the npm page** show the new site, walkthrough and screenshots, and the package's homepage now points to the website.
 
 ## 0.1.11
