@@ -195,9 +195,8 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
 
 /* Section heads */
 section { position: relative; }
-.section-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 64px; align-items: end; margin-bottom: 48px; }
-.section-head p { color: var(--text-soft); max-width: 30rem; font-size: 1.125rem; }
-.section-head p.try-scope { font-size: 0.9375rem; max-width: 34rem; margin-top: 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--saffron); }
+.section-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 64px; align-items: start; margin-bottom: 48px; }
+.section-head p { padding-top: 0.5rem; color: var(--text-soft); max-width: 30rem; font-size: 1.125rem; }
 
 /* Demo: steps beside the video */
 .demo { padding: var(--section) 0; }
@@ -252,6 +251,8 @@ section { position: relative; }
 .studio { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: stretch; }
 .app-frame { display: flex; flex-direction: column; border-radius: var(--r-m); overflow: hidden; box-shadow: var(--lift); background: #fff; }
 .chrome { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--sand); border-bottom: 1px solid var(--sand-2); font: 500 0.8125rem/1 var(--mono); color: var(--text-soft); }
+.demo-tag { margin-left: auto; padding: 4px 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--sand-2); font: 600 0.6875rem/1 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+@media (max-width: 420px) { .chrome .url { display: none; } }
 .dots { display: flex; gap: 6px; }
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--sand-2); }
 .app-body {
@@ -469,7 +470,7 @@ section { position: relative; }
   .select-tag { font-size: 0.625rem; }
   .shot { padding: 10px; }
   /* phones: the print at close to its own scale fills the lower part, its sky colour carries on up behind the heading */
-  .install { padding-bottom: 430px; background: #eec29b; }
+  .install { padding-top: 80px; padding-bottom: 430px; background: #eec29b; }
   .install-art { top: auto; bottom: 0; height: 640px; object-position: 26% 100%; }
   .install-art { -webkit-mask: linear-gradient(transparent, #000 30%); mask: linear-gradient(transparent, #000 30%); }
   /* the top of the same print, faint, behind the heading so the section reads as one picture */
