@@ -317,9 +317,9 @@ section { position: relative; }
 /* FAQ: an arched window onto the courtyard, questions as cards */
 /* How it compares */
 .compare { position: relative; overflow: hidden; isolation: isolate; padding: var(--section) 0; background: var(--sand-2); }
-/* the lower courtyard (arcades, not the dome the Questions arch shows), faint, so the table sits on a printed page */
+/* the courtyard's sky, clouds and arch edge (the Questions arch shows its dome), faint, so the table sits on a printed page */
 .compare::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
-  background: url('/media/print-courtyard-arch.webp') 50% 88% / cover no-repeat; }
+  background: url('/media/print-courtyard-arch.webp') 100% 20% / cover no-repeat; }
 .compare .section-head { margin-bottom: 40px; }
 .compare-scroll { overflow-x: auto; border-radius: 20px; background: var(--paper); box-shadow: 0 18px 40px -28px rgb(42 18 8 / 0.5); }
 .compare-scroll:focus-visible { outline: 2px solid var(--night); outline-offset: 3px; }
@@ -485,7 +485,7 @@ section { position: relative; }
   /* phones: the code output boxes and the arch only add noise */
   .outputs, .faq-art, .desk-only { display: none; }
   .compare-swipe { display: block; }
-  .compare::before { background-size: auto 100%; background-position: 8% 100%; opacity: 0.16; }
+  .compare::before { background-size: cover; background-position: 100% 20%; opacity: 0.16; }
   .compare-table { min-width: 640px; font-size: 0.875rem; }
   .compare-table th, .compare-table td { padding: 14px; }
   .compare-table tbody th, .compare-table thead td { position: sticky; left: 0; z-index: 1; background: var(--paper); width: 132px; min-width: 132px; box-shadow: 1px 0 0 rgb(42 18 8 / 0.08); }
