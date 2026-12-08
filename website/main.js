@@ -89,6 +89,8 @@ if (mini) {
   const padBox = $('[data-pads]');
   const moveBtns = [...document.querySelectorAll('[data-move]')];
   const delBtn = $('[data-delete]');
+  const checksOut = $('[data-checks]');
+  const checkCount = $('[data-check-count]');
   const diff = $('[data-diff]');
   const count = $('[data-count]');
   const notesOut = $('[data-notes]');
@@ -96,14 +98,14 @@ if (mini) {
   const noteText = $('[data-note-text]');
 
   const SIZES = { sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem' };
-  const SPACE = { 0: '0', 2: '8px', 4: '16px', 6: '24px', 8: '32px', 10: '40px' };
-  const COLORS = { night: 'var(--night)', laterite: 'var(--ink)', rose: 'var(--rose)', teal: 'var(--teal)', muted: 'var(--night)' };
+  const SPACE = { '[15px]': '15px', 0: '0', 2: '8px', 4: '16px', 6: '24px', 8: '32px', 10: '40px' };
+  const COLORS = { night: 'var(--night)', laterite: 'var(--ink)', rose: 'var(--rose)', teal: 'var(--teal)', muted: 'var(--night)', 'stone-400': 'rgb(42 18 8 / 0.4)' };
 
   /* What each element is in the source, and how its class list is written. */
   const SPEC = {
-    eyebrow: { line: 9, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'sm', color: 'laterite', pad: '0' } },
+    eyebrow: { line: 9, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'sm', color: 'laterite', pad: '[15px]' } },
     title: { line: 10, tag: 'h1', pads: ['0', '2', '4', '6'], start: { size: '5xl', color: 'night', pad: '0' } },
-    body: { line: 11, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'lg', color: 'muted', pad: '0' } },
+    body: { line: 11, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'lg', color: 'stone-400', pad: '0' } },
     button: { line: 13, tag: 'Button', pads: ['4', '6', '8', '10'], start: { size: 'sm', color: 'laterite', pad: '6' }, button: true },
   };
   const cls = (key, s) => {
@@ -208,6 +210,36 @@ if (mini) {
     noteCount.textContent = `${notes.length} open ${notes.length === 1 ? 'note' : 'notes'} for Claude`;
   }
 
+  /* The problems Checks finds on this card, and the one-click fix for each. */
+  const CHECKS = [
+    { key: 'body', find: (s) => s.color === 'stone-400', text: 'Text is hard to read: 2.6:1, needs 4.5:1', fix: { color: 'muted' } },
+    { key: 'eyebrow', find: (s) => s.pad === '[15px]', text: 'Spacing of 15px is off the 4px grid', fix: { pad: '4' } },
+  ];
+  function renderChecks() {
+    for (const el of Object.values(els)) el.classList.remove('is-flag');
+    const open = CHECKS.filter((c) => order.includes(c.key) && c.find(state[c.key]));
+    checkCount.textContent = open.length ? String(open.length) : '';
+    if (!open.length) {
+      const li = document.createElement('li');
+      li.className = 'checks-ok';
+      li.textContent = 'No problems found.';
+      checksOut.replaceChildren(li);
+      return;
+    }
+    checksOut.replaceChildren(...open.map((c) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span><b>${NAMES[c.key]}</b>${c.text}</span>`;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Fix';
+      b.addEventListener('click', () => { selected = c.key; change(c.fix); });
+      li.append(b);
+      li.addEventListener('mouseenter', () => els[c.key].classList.add('is-flag'));
+      li.addEventListener('mouseleave', () => els[c.key].classList.remove('is-flag'));
+      return li;
+    }));
+  }
+
   function chip(label, pressed, onPick) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -240,6 +272,7 @@ if (mini) {
     renderPanel();
     renderDiff();
     renderNotes();
+    renderChecks();
   }
   for (const b of moveBtns) b.addEventListener('click', () => {
     const at = order.indexOf(selected);
@@ -267,6 +300,7 @@ if (mini) {
     renderPanel();
     renderDiff();
     renderNotes();
+    renderChecks();
   }
 
   function select(key) {
@@ -332,12 +366,14 @@ if (mini) {
     renderPanel();
     renderDiff();
     renderNotes();
+    renderChecks();
   });
 
   reset();
   for (const key of Object.keys(SPEC)) paint(key);
   renderPanel();
   renderDiff();
+  renderChecks();
 }
 
 // The hero's Hero.tsx card: size and colour restyle the headline, and the line updates.

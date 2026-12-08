@@ -277,11 +277,19 @@ section { position: relative; }
 .panel-target code { color: var(--paper); white-space: normal; }
 .dot-live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 3px rgb(200 24 94 / 0.3); }
 .pgroup { display: grid; gap: 10px; }
-.ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: rgb(246 230 204 / 0.1); }
-.ptabs button { min-height: 34px; border: 0; border-radius: 7px; background: none; color: var(--sand); font: 600 0.8125rem/1 var(--sans); cursor: pointer; transition: background-color 140ms ease; }
+.ptabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: rgb(246 230 204 / 0.1); }
+.ptabs button { white-space: nowrap; min-height: 34px; border: 0; border-radius: 7px; background: none; color: var(--sand); font: 600 0.8125rem/1 var(--sans); cursor: pointer; transition: background-color 140ms ease; }
 .ptabs button:hover { background: rgb(246 230 204 / 0.12); }
 .ptabs button[aria-selected='true'] { background: var(--paper); color: var(--night); }
 .ppanel { display: grid; gap: 18px; }
+.ptab-count:not(:empty) { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: var(--rose); color: #fff; font-size: 0.6875rem; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--r-s); background: rgb(246 230 204 / 0.08); color: var(--sand); font-size: 0.875rem; line-height: 1.4; }
+.checks li b { display: block; color: var(--paper); font-size: 0.8125rem; }
+.checks li button { flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-s); background: var(--paper); color: var(--night); font: 600 0.8125rem/1 var(--sans); cursor: pointer; }
+.checks li button:hover { background: var(--sand-2); }
+.checks .checks-ok { color: var(--sand); }
+.mini-hero [data-el].is-flag { outline: 2px dashed var(--saffron); }
 .ppanel[hidden] { display: none; }
 .pgroup[hidden] { display: none; }
 .plabel { font-weight: 700; color: var(--paper); }

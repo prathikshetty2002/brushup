@@ -174,7 +174,8 @@
               <p class="panel-target"><span class="dot-live" aria-hidden="true"></span><code data-target>‹h1› Hero.tsx:10</code></p>
               <div class="ptabs" role="tablist" aria-label="Panel">
                 <button type="button" role="tab" id="pt-style" aria-controls="pp-style" aria-selected="true" data-ptab>Style</button>
-                <button type="button" role="tab" id="pt-note" aria-controls="pp-note" aria-selected="false" tabindex="-1" data-ptab>Note for Claude</button>
+                <button type="button" role="tab" id="pt-check" aria-controls="pp-check" aria-selected="false" tabindex="-1" data-ptab>Checks <span class="ptab-count" data-check-count></span></button>
+                <button type="button" role="tab" id="pt-note" aria-controls="pp-note" aria-selected="false" tabindex="-1" data-ptab>Note</button>
               </div>
               <div class="ppanel" role="tabpanel" id="pp-style" aria-labelledby="pt-style">
               <div class="pgroup">
@@ -192,6 +193,10 @@
                 <div class="chips" data-pads role="group" aria-label="Spacing"></div>
               </div>
               <p class="panel-hint">Click the card to select, double-click to retype.</p>
+              </div>
+              <div class="ppanel" role="tabpanel" id="pp-check" aria-labelledby="pt-check" hidden>
+              <ul class="checks" data-checks></ul>
+              <p class="panel-hint">Brushup checks contrast, alt text and spacing on the page as you work.</p>
               </div>
               <div class="ppanel" role="tabpanel" id="pp-note" aria-labelledby="pt-note" hidden>
               <form class="pgroup" data-note-form>
