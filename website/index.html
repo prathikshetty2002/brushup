@@ -154,7 +154,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="try-title">Try the panel right here.</h2>
-            <p>Click any part of the card. Change its size, colour or padding, double-click to retype it, or leave a note for Claude. <span class="desk-only">Below is what Brushup would write.</span></p>
+            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. <span class="desk-only">Below is what Brushup would write.</span></p>
           </div>
 
           <div class="studio">
@@ -162,10 +162,10 @@
               <div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">localhost:5173</span><span class="demo-tag">Demo: a small slice of Brushup</span></div>
               <div class="app-body">
                 <div class="mini-hero" data-mini>
-                  <p class="mh-eyebrow" data-el="eyebrow" tabindex="0">A heritage stay near Jaisalmer</p>
-                  <h3 class="mh-title" data-el="title" tabindex="0">Wake up inside a sandstone palace.</h3>
-                  <p class="mh-body" data-el="body" tabindex="0">Twelve rooms in an 1840s haveli on the edge of the Thar.</p>
-                  <span class="mh-btn" data-el="button" tabindex="0">See the rooms</span>
+                  <p class="mh-eyebrow" data-el="eyebrow" data-label="Eyebrow" tabindex="0">A heritage stay near Jaisalmer</p>
+                  <h3 class="mh-title" data-el="title" data-label="Title" tabindex="0">Wake up inside a sandstone palace.</h3>
+                  <p class="mh-body" data-el="body" data-label="Text" tabindex="0">Twelve rooms in an 1840s haveli on the edge of the Thar.</p>
+                  <span class="mh-btn" data-el="button" data-label="Button" tabindex="0">See the rooms</span>
                 </div>
               </div>
             </div>
@@ -178,18 +178,20 @@
               </div>
               <div class="ppanel" role="tabpanel" id="pp-style" aria-labelledby="pt-style">
               <div class="pgroup">
-                <p class="plabel">Text size</p>
-                <div class="chips" data-scale role="group" aria-label="Text size"></div>
+                <p class="plabel">Element</p>
+                <div class="chips" data-picks role="group" aria-label="Element"></div>
               </div>
               <div class="pgroup">
-                <p class="plabel" data-color-label>Colour</p>
-                <div class="swatches" data-colors role="group" aria-label="Colour"></div>
+                <p class="plabel">Arrange</p>
+                <div class="chips chips-3" role="group" aria-label="Arrange">
+                  <button type="button" data-move="-1" aria-label="Move up">↑ Up</button><button type="button" data-move="1" aria-label="Move down">↓ Down</button><button type="button" data-delete>Delete</button>
+                </div>
               </div>
               <div class="pgroup">
-                <p class="plabel">Padding</p>
-                <div class="chips" data-pads role="group" aria-label="Padding"></div>
+                <p class="plabel">Spacing</p>
+                <div class="chips" data-pads role="group" aria-label="Spacing"></div>
               </div>
-              <p class="panel-hint">Double-click text on the card to retype it.</p>
+              <p class="panel-hint">Click the card to select, double-click to retype.</p>
               </div>
               <div class="ppanel" role="tabpanel" id="pp-note" aria-labelledby="pt-note" hidden>
               <form class="pgroup" data-note-form>

@@ -257,7 +257,10 @@ section { position: relative; }
 }
 .mini-hero { position: relative; display: grid; gap: 14px; justify-items: start; max-width: 24rem; padding: 22px 24px 24px; border-radius: 14px; background: rgb(251 238 219 / 0.94); box-shadow: 0 14px 40px -18px rgb(42 18 8 / 0.6); }
 .mini-hero [data-el] { position: relative; cursor: pointer; border-radius: 3px; outline: 1.5px dashed transparent; outline-offset: 5px; transition: outline-color 120ms ease, font-size 200ms ease, color 200ms ease, background-color 200ms ease, padding 200ms ease; }
-.mini-hero [data-el]:hover { outline-color: rgb(200 24 94 / 0.5); }
+.mini-hero [data-el]:hover { outline-color: rgb(200 24 94 / 0.6); }
+.mini-hero [data-el]::before { content: attr(data-label); position: absolute; left: -6px; bottom: calc(100% + 7px); padding: 3px 6px; border-radius: 3px; background: var(--rose); color: #fff; font: 600 0.625rem/1 var(--sans); letter-spacing: 0.03em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+.mini-hero [data-el]:hover::before, .mini-hero [data-el].is-sel::before { opacity: 1; }
+.mini-hero [data-el][hidden] { display: none; }
 .mini-hero [data-el].is-sel { outline: 2px solid var(--rose); }
 .mini-hero [data-el][contenteditable='true'] { outline: 2px solid var(--teal); cursor: text; }
 .mini-hero [data-pin]::after {
@@ -286,6 +289,9 @@ section { position: relative; }
 .chips button { min-height: 36px; border: 0; border-radius: var(--r-s); cursor: pointer; background: rgb(246 230 204 / 0.1); color: var(--sand); font: 500 0.8125rem/1 var(--mono); transition: background-color 140ms ease; }
 .chips button:hover { background: rgb(246 230 204 / 0.2); }
 .chips button[aria-pressed='true'] { background: var(--paper); color: var(--night); }
+.chips-3 { grid-template-columns: repeat(3, 1fr); }
+[data-picks] button, .chips-3 button { font-family: var(--sans); font-weight: 600; }
+.chips button:disabled { opacity: 0.35; cursor: default; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .swatches button { display: grid; justify-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--sand); cursor: pointer; font: 500 0.75rem/1 var(--mono); }
 .swatches i { width: 32px; height: 32px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 2px rgb(246 230 204 / 0.35); transition: box-shadow 140ms ease, transform 140ms ease; }

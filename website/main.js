@@ -85,10 +85,10 @@ if (mini) {
   const els = Object.fromEntries([...mini.querySelectorAll('[data-el]')].map((el) => [el.dataset.el, el]));
   const $ = (s) => document.querySelector(s);
   const target = $('[data-target]');
-  const scaleBox = $('[data-scale]');
-  const colorBox = $('[data-colors]');
+  const pickBox = $('[data-picks]');
   const padBox = $('[data-pads]');
-  const colorLabel = $('[data-color-label]');
+  const moveBtns = [...document.querySelectorAll('[data-move]')];
+  const delBtn = $('[data-delete]');
   const diff = $('[data-diff]');
   const count = $('[data-count]');
   const notesOut = $('[data-notes]');
@@ -101,10 +101,10 @@ if (mini) {
 
   /* What each element is in the source, and how its class list is written. */
   const SPEC = {
-    eyebrow: { line: 9, tag: 'p', sizes: ['sm', 'base', 'lg', 'xl'], pads: ['0', '2', '4', '6'], colors: ['laterite', 'night', 'rose', 'teal'], start: { size: 'sm', color: 'laterite', pad: '0' } },
-    title: { line: 10, tag: 'h1', sizes: ['2xl', '3xl', '4xl', '5xl'], pads: ['0', '2', '4', '6'], colors: ['night', 'laterite', 'rose', 'teal'], start: { size: '5xl', color: 'night', pad: '0' } },
-    body: { line: 11, tag: 'p', sizes: ['base', 'lg', 'xl', '2xl'], pads: ['0', '2', '4', '6'], colors: ['muted', 'night', 'laterite', 'teal'], start: { size: 'lg', color: 'muted', pad: '0' } },
-    button: { line: 13, tag: 'Button', sizes: ['sm', 'base', 'lg', 'xl'], pads: ['4', '6', '8', '10'], colors: ['laterite', 'night', 'rose', 'teal'], start: { size: 'sm', color: 'laterite', pad: '6' }, button: true },
+    eyebrow: { line: 9, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'sm', color: 'laterite', pad: '0' } },
+    title: { line: 10, tag: 'h1', pads: ['0', '2', '4', '6'], start: { size: '5xl', color: 'night', pad: '0' } },
+    body: { line: 11, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'lg', color: 'muted', pad: '0' } },
+    button: { line: 13, tag: 'Button', pads: ['4', '6', '8', '10'], start: { size: 'sm', color: 'laterite', pad: '6' }, button: true },
   };
   const cls = (key, s) => {
     const pad = SPEC[key].button ? `px-${s.pad}` : s.pad === '0' ? '' : `py-${s.pad}`;
@@ -112,12 +112,25 @@ if (mini) {
     return [key === 'title' ? 'font-display' : '', `text-${s.size}`, colour, pad].filter(Boolean).join(' ');
   };
 
+  const ORDER = ['eyebrow', 'title', 'body', 'button'];
+  const NAMES = { eyebrow: 'Eyebrow', title: 'Title', body: 'Text', button: 'Button' };
   const state = {};
   const notes = [];
+  let order = [...ORDER];
   let selected = 'title';
   let edits = 0;
   const reset = () => {
     for (const [key, spec] of Object.entries(SPEC)) state[key] = { ...spec.start, text: spec.text };
+    order = [...ORDER];
+  };
+  // Elements that kept their relative order: the longest run of the original order still in sequence.
+  const stableKeys = () => {
+    let best = [];
+    for (let m = 1; m < 1 << order.length; m++) {
+      const pick = order.filter((_, i) => m & (1 << i));
+      if (pick.length > best.length && pick.every((k, i) => !i || ORDER.indexOf(pick[i - 1]) < ORDER.indexOf(k))) best = pick;
+    }
+    return new Set(best);
   };
 
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -144,24 +157,37 @@ if (mini) {
     return `<span class="${kind}"><span class="ln">${no}</span>${sign} ${html}</span>`;
   }
 
+  function block(key, s, kind, marks = []) {
+    const rows = [];
+    if (key === 'button') rows.push(line(12, '<div className="mt-8 flex gap-3">', kind));
+    rows.push(line(SPEC[key].line, jsx(key, s), kind, marks));
+    if (key === 'button') rows.push(line(14, '</div>', kind));
+    return rows;
+  }
+
   function renderDiff() {
     const rows = [];
-    for (const key of ['eyebrow', 'title', 'body', 'button']) {
-      const spec = SPEC[key];
-      const before = { ...spec.start, text: spec.text };
-      const was = jsx(key, before);
-      const now = jsx(key, state[key]);
-      if (key === 'button') rows.push(line(12, '<div className="mt-8 flex gap-3">'));
-      if (was === now) rows.push(line(spec.line, was));
+    const stable = stableKeys();
+    let i = 0;
+    let j = 0;
+    while (i < ORDER.length || j < order.length) {
+      const was = ORDER[i];
+      const now = order[j];
+      if (was && !stable.has(was)) { rows.push(...block(was, { ...SPEC[was].start, text: SPEC[was].text }, 'del')); i++; continue; }
+      if (now && !stable.has(now)) { rows.push(...block(now, state[now], 'add')); j++; continue; }
+      const key = was;
+      const before = { ...SPEC[key].start, text: SPEC[key].text };
+      if (jsx(key, before) === jsx(key, state[key])) rows.push(...block(key, before));
       else {
         const wasCls = cls(key, before).split(' ');
         const nowCls = cls(key, state[key]).split(' ');
         const textChanged = before.text !== state[key].text;
         rows.push(
-          line(spec.line, was, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
-          line(spec.line, now, 'add', [...nowCls.filter((c) => !wasCls.includes(c)), textChanged ? state[key].text : '']),
+          ...block(key, before, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
+          ...block(key, state[key], 'add', [...nowCls.filter((c) => !wasCls.includes(c)), textChanged ? state[key].text : '']),
         );
       }
+      i++; j++;
     }
     diff.innerHTML = rows.join('');
     count.textContent = edits === 0 ? 'No edits yet' : `${edits} ${edits === 1 ? 'edit' : 'edits'} written, 0 prompts`;
@@ -195,17 +221,42 @@ if (mini) {
     const spec = SPEC[selected];
     const s = state[selected];
     target.textContent = `‹${spec.tag}› Hero.tsx:${spec.line}`;
-    for (const [key, el] of Object.entries(els)) el.classList.toggle('is-sel', key === selected);
-    scaleBox.replaceChildren(...spec.sizes.map((size) => chip(size, s.size === size, () => change({ size }))));
+    for (const [key, el] of Object.entries(els)) {
+      el.classList.toggle('is-sel', key === selected);
+      el.hidden = !order.includes(key);
+      el.style.order = String(order.indexOf(key));
+    }
+    pickBox.replaceChildren(...order.map((key) => chip(NAMES[key], key === selected, () => select(key))));
     padBox.replaceChildren(...spec.pads.map((p) => chip(String(Number(p) * 4), s.pad === p, () => change({ pad: p }))));
-    colorLabel.textContent = spec.button ? 'Background' : 'Colour';
-    colorBox.replaceChildren(...spec.colors.map((c) => {
-      const b = chip('', s.color === c, () => change({ color: c }));
-      b.innerHTML = `<i style="--sw:${COLORS[c]}"></i>${c}`;
-      b.setAttribute('aria-label', `${colorLabel.textContent} ${c}`);
-      return b;
-    }));
+    const at = order.indexOf(selected);
+    moveBtns[0].disabled = at <= 0;
+    moveBtns[1].disabled = at >= order.length - 1;
+    delBtn.disabled = order.length <= 1;
   }
+
+  function arrange(next) {
+    order = next;
+    edits += 1;
+    renderPanel();
+    renderDiff();
+    renderNotes();
+  }
+  for (const b of moveBtns) b.addEventListener('click', () => {
+    const at = order.indexOf(selected);
+    const to = at + Number(b.dataset.move);
+    if (to < 0 || to >= order.length) return;
+    const next = [...order];
+    [next[at], next[to]] = [next[to], next[at]];
+    arrange(next);
+  });
+  delBtn.addEventListener('click', () => {
+    if (order.length <= 1) return;
+    const at = order.indexOf(selected);
+    const next = order.filter((k) => k !== selected);
+    for (let n = notes.length - 1; n >= 0; n--) if (notes[n].key === selected) notes.splice(n, 1);
+    selected = next[Math.min(at, next.length - 1)];
+    arrange(next);
+  });
 
   function change(patch) {
     const s = state[selected];
