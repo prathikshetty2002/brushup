@@ -1,7 +1,7 @@
 import { RULES } from './a11y';
 import { DESIGN_RULES } from './design';
 import { markDiff } from './diff-marks';
-import { roundTokens, SIMPLE_TOKENS, TOKENS, VISUAL_TOKENS } from '../core/savings';
+import { MEASURED, roundTokens, SIMPLE_TOKENS, TOKENS } from '../core/savings';
 import { SPACING_STEPS, TEXT_SIZES } from './scale';
 import { HANDLE_KINDS, SIDES, type HandleKind, type Sides } from './handles-math';
 
@@ -1466,7 +1466,7 @@ export function createPanel(hooks: PanelHooks) {
   });
   const saveCard = $<HTMLElement>('.savecard');
   const fmtTokens = (n: number) => n.toLocaleString('en');
-  $<HTMLElement>('.savehow1').textContent = `Each tweak you make on the canvas would otherwise have been a message to an agent: your sentence, the file it reads (about ${fmtTokens(TOKENS.fileRead)} tokens), its thinking (about ${fmtTokens(TOKENS.thinking)}), the extra tool calls to find and check the file (about ${fmtTokens(TOKENS.process)}), its reply, and for a visual tweak a screenshot (${fmtTokens(TOKENS.screenshot)} tokens, from Anthropic's image sizing). That is counted as about ${fmtTokens(SIMPLE_TOKENS)} tokens, or ${fmtTokens(VISUAL_TOKENS)} with a screenshot. Edits to the same element within 30 seconds count once, and undone edits don't count.`;
+  $<HTMLElement>('.savehow1').textContent = `Each tweak you make on the canvas would otherwise have been a request to an agent. We asked Claude Code for small tweaks like these: one took ${fmtTokens(MEASURED.lean)} tokens in a plain session and up to ${fmtTokens(MEASURED.withPlugins)} with MCP servers and plugins loaded, because it re-sends its instructions and the conversation with every request. Each tweak is counted at the low end, about ${fmtTokens(SIMPLE_TOKENS)} tokens, plus ${fmtTokens(TOKENS.screenshot)} for a screenshot on visual ones. Edits to the same element within 30 seconds count once, and undone edits don't count.`;
   const saveMain = $<HTMLElement>('.savemain');
   const saveSub = $<HTMLElement>('.savesub');
   const tokensText = roundTokens;

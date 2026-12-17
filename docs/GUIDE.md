@@ -222,22 +222,22 @@ Remove the two lines from `next.config.ts` and `layout.tsx`, the `brushup` entry
 
 ## How the token estimate works
 
-The Changes tab shows how many tokens your canvas edits probably saved, for this session and for the project so far, and `brushup stats` prints the project total in a terminal. It is an **estimate**: Brushup never sees what an agent spends, so nothing is measured.
+The Changes tab shows how many tokens your canvas edits probably saved, for this session and for the project so far, and `brushup stats` prints the project total in a terminal. Brushup never sees what your agent spends, so the total is an **estimate**, but the figure per tweak comes from measuring Claude Code doing the same tweaks.
 
-Each tweak is counted as the messages you did not have to send. Edits to the same element within 30 seconds count once (holding an arrow key is one tweak, not thirty), a batch of selected elements dragged together counts once, and an edit you undo doesn't count.
+**How we measured.** Each run was a fresh Claude Code session (`claude -p`, Claude Code 2.1.310, Opus 5.5, December 2026) on a throwaway copy of the Kesar Mahal example, asked for one small tweak. Every run made a correct one-line edit. The total adds up every token of the session's requests (input, cache writes, cache reads and output), because Claude Code re-sends its instructions, tool definitions and the conversation with every request.
 
-| Part of a prompted tweak | Tokens | Where the figure comes from |
-| :- | :- | :- |
-| Your sentence describing it | ~100 | typical short instruction |
-| The file the agent reads first | ~1,500 | public measurements put a ~300-line file at 1,200 to 2,000 tokens |
-| The agent's thinking | ~500 | [thinking is billed as output](https://platform.claude.com/docs/en/build-with-claude/extended-thinking); Anthropic publishes no average, its docs suggest a 1,024-token starting budget for simple tasks, and one small public test of a rename found only a handful. The least certain figure here |
-| Extra tool calls to find and check the file | ~850 | three calls at ~150 tokens of overhead each (public estimates run 50 to 200) plus ~400 tokens of search output |
-| The agent's edit and reply | ~300 | typical short edit |
-| A screenshot (style, move and wrap edits only) | 1,560 | [Anthropic's vision docs](https://platform.claude.com/docs/en/build-with-claude/vision): a 1920×1080 screenshot is 1,560 tokens (2,691 on the newest high-resolution tier) |
+| Tweak | Setup | Tokens | Requests |
+| :- | :- | -: | -: |
+| Button text "See the rooms" → "Choose your room" | no MCP servers or skills | 90,356 | 3 |
+| Button text "See the rooms" → "Choose your room" | MCP servers, plugins and skills loaded | 275,946 | 4 |
+| Hero headline one size smaller | MCP servers, plugins and skills loaded | 282,465 | 6 |
+| More space between the room cards | MCP servers, plugins and skills loaded | 275,898 | 4 |
 
-So a text, delete, duplicate or image edit counts as about **3,250** tokens and a visual one as about **4,800**.
+So a one-word change took **up to about 280,000 tokens**, and about 90,000 in a plain session. Most of those tokens are cache reads, which are billed at a fraction of the normal price but still count toward usage limits. How much your setup adds depends on which MCP servers and plugins you load; current Claude Code loads MCP tools only when they are needed, so a few servers add far less than a heavy setup like the one above.
 
-What it leaves out, so the real saving is probably larger: Claude Code [sends the whole conversation with every request](https://code.claude.com/docs/en/costs) (one public logging-proxy test measured about 33,000 tokens of fixed overhead per request, and Anthropic lists a 286 to 354 token tool-use system prompt on every request) and the follow-up rounds visual tweaks usually take ("a bit more to the left"). The file-read, tool-call and overhead figures come from public blog measurements, not controlled studies, so treat them as ballpark. If your agent thinks little on small edits, the real number is lower than the thinking line suggests; the figures live in `src/core/savings.ts` if you want to change them. For your own number, compare `/usage` in Claude Code for matching tasks.
+**How the counter uses it.** Each tweak counts as **90,000** tokens, the low end, so the total errs low if you have MCP servers or plugins loaded. A style, move or wrap edit adds 1,560 for the screenshot you would have needed to describe it ([Anthropic's vision docs](https://platform.claude.com/docs/en/build-with-claude/vision): a 1920×1080 screenshot is 1,560 tokens). Edits to the same element within 30 seconds count once (holding an arrow key is one tweak, not thirty), a batch of selected elements dragged together counts once, and an edit you undo doesn't count. Follow-up rounds ("a bit more to the left") are not counted.
+
+**Measure your own.** `scripts/measure-tokens.sh` runs the same three tweaks with your Claude Code setup and prints the tokens each took (it uses your Claude account). Add `--strict-mcp-config --disable-slash-commands` for a plain session. The figures live in `src/core/savings.ts` if you want to change them.
 
 ## 11. Limits today
 

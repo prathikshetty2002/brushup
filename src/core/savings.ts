@@ -1,33 +1,25 @@
 /**
- * A rough, conservative estimate of the tokens a canvas edit saves: what it would have cost to ask an agent for the same tweak.
- * It is an estimate and is always shown as one. Brushup never sees the agent's side, so nothing here is measured.
+ * What a canvas edit saves: the tokens Claude Code spent doing the same tweak when we asked it to. Always shown as an estimate,
+ * because Brushup never sees your agent's side; the per-tweak figure itself is measured.
  *
- * What one "ask the agent" round trip adds, counting only the new tokens it carries:
- *  - prompt:     a sentence or two describing the tweak, about 100 tokens.
- *  - screenshot: Anthropic's vision docs give 1,560 tokens for a 1920x1080 screenshot (standard tier; 2,691 on the high-resolution
- *                tier), from ⌈width/28⌉ × ⌈height/28⌉ visual tokens. Only visual tweaks need one.
- *  - file read:  the agent reads the component first. Published estimates for a ~300-line file are 1,200 to 2,000 tokens
- *                (blog measurements, not controlled), so 1,500.
- *  - reply:      the edit itself and a short answer, about 300 tokens.
- *  - thinking:   the agent reasons before acting, and thinking is billed as output. Anthropic publishes no average (adaptive
- *                thinking decides per request, and on easy requests may skip it); its docs suggest starting a simple task's budget
- *                at the 1,024-token minimum, and one small public test of a rename found only a handful of thinking tokens. 500
- *                is a middle assumption, and the least certain figure here.
- *  - process:    the extra tool calls an agent makes around the edit: finding the file and checking the result. Three calls at
- *                about 150 tokens of call overhead each (public estimates run 50 to 200) plus about 400 tokens of search output.
- * Not counted, so the real saving is larger: the whole conversation is re-sent with every request (one logging-proxy test found
- * about 33k tokens of fixed overhead per request; Anthropic's cost docs describe the re-sending, and its tool-use docs list a
- * 286 to 354 token tool-use system prompt per request), and the follow-up "a bit more to the left" rounds that visual tweaks
- * usually take.
- *
- * Sources: platform.claude.com/docs/en/build-with-claude/vision (image tokens); platform.claude.com/docs/en/build-with-claude/
- * extended-thinking (thinking is billed as output; budgets); code.claude.com/docs/en/costs (the full conversation is sent with
- * every request); the file-read, tool-call and overhead figures are from public blog measurements.
+ * How it was measured (December 2026, Claude Code 2.1.310, Opus 5.5, `scripts/measure-tokens.sh`): each run is a fresh
+ * `claude -p` session on a throwaway copy of the Kesar Mahal example, asked for one small tweak, and every run made a correct
+ * one-line edit. Totals add up input, cache-write, cache-read and output tokens across the session's requests, because Claude
+ * Code re-sends its instructions, tool definitions and the conversation with every request.
+ *  - "See the rooms" → "Choose your room", no MCP servers or skills:    90,356 tokens (3 requests)
+ *  - the same text change, a setup with MCP servers, plugins and skills: 275,946 tokens (4 requests)
+ *  - headline one size smaller, same full setup:                        282,465 tokens (6 requests)
+ *  - more space between the room cards, same full setup:                275,898 tokens (4 requests)
+ * Each tweak is counted at the lowest of these, 90,000, so the total errs low for anyone with MCP servers or plugins loaded.
+ * Visual tweaks add a screenshot: Anthropic's vision docs give 1,560 tokens for 1920x1080 (platform.claude.com/docs/en/
+ * build-with-claude/vision). Follow-up rounds ("a bit more to the left") are not counted.
  */
-export const TOKENS = { prompt: 100, screenshot: 1560, fileRead: 1500, reply: 300, thinking: 500, process: 850 } as const;
+export const TOKENS = { tweak: 90_000, screenshot: 1560 } as const;
+/** The full measured range, for wording that quotes it. */
+export const MEASURED = { lean: 90_356, withPlugins: 282_465 } as const;
 
 /** A text, delete, duplicate or image edit is described in words; a style, move or wrap one is described by looking (and needs a screenshot). */
-export const SIMPLE_TOKENS = TOKENS.prompt + TOKENS.fileRead + TOKENS.reply + TOKENS.thinking + TOKENS.process;
+export const SIMPLE_TOKENS = TOKENS.tweak;
 export const VISUAL_TOKENS = SIMPLE_TOKENS + TOKENS.screenshot;
 
 /** Edits to the same element this close together are one tweak (a nudge held down, a drag then a fix), not many prompts. */

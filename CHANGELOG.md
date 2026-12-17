@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The token estimate is now measured.** We timed Claude Code doing the same small tweaks on the Kesar Mahal example: a one-word change took about 90,000 tokens in a plain session and up to about 280,000 with MCP servers and plugins loaded, because Claude Code re-sends its instructions and the conversation with every request. The Changes tab and `brushup stats` now count each tweak at 90,000 tokens, the low end (plus 1,560 for a screenshot on visual edits), instead of the old 3,250 built from parts. The guide lists every run, and `scripts/measure-tokens.sh` repeats them with your own setup.
+
 ## 0.1.13
 
 - **The website moved to https://brushup.site.** The npm page, README and package homepage link there; the old address still works.
