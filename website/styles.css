@@ -501,6 +501,20 @@ section { position: relative; }
   .compare::before { background-size: cover; background-position: 100% 20%; opacity: 0.26; }
   .compare-table { min-width: 640px; font-size: 0.875rem; }
   .compare-table th, .compare-table td { padding: 14px; }
+  /* phones: calmer rhythm, plain backgrounds behind text, shorter prints */
+  :root { --section: 72px; --gutter: 20px; }
+  .demo { padding-top: 48px; }
+  .phone-lede { margin-bottom: 48px; }
+  .compare::before { opacity: 0; }
+  .compare { background: var(--sand); }
+  .compare-scroll { border-radius: 16px; box-shadow: 0 0 0 1px rgb(42 18 8 / 0.08); }
+  .compare-table { min-width: 560px; }
+  .compare-table thead th { white-space: nowrap; }
+  .install::before { display: none; }
+  .install { padding-bottom: 300px; background: var(--sand); }
+  .install-art { height: 420px; -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
+  .install-copy p { text-shadow: none; }
+  .footer-art { height: 150px; }
   .compare-table tbody th, .compare-table thead td { position: sticky; left: 0; z-index: 1; background: var(--paper); width: 132px; min-width: 132px; box-shadow: 1px 0 0 rgb(42 18 8 / 0.08); }
 }
 
