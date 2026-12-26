@@ -378,22 +378,6 @@ if (mini) {
   renderChecks();
 }
 
-// The toolbar on the headline: size and colour restyle it in place.
-const heroBar = document.querySelector('[data-hero-bar]');
-if (heroBar) {
-  const title = document.querySelector('[data-hero-title]');
-  const SCALE = { '5xl': 0.72, '6xl': 0.86, '7xl': 1, '8xl': 1.14 };
-  const INK = { night: '#2a1208', laterite: '#8e3412', rose: '#c8185e', teal: '#155e68' };
-  const pick = (group, apply) => heroBar.querySelector(group).addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b));
-    apply(b.dataset.v);
-  });
-  pick('[data-hero-sizes]', (v) => title.style.setProperty('--title-scale', SCALE[v]));
-  pick('[data-hero-colors]', (v) => { title.style.color = INK[v]; });
-}
-
 // Feature examples: one card, three tabs.
 const ftabs = [...document.querySelectorAll('[data-ftab]')];
 const showF = (tab) => {
