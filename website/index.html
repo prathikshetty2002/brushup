@@ -69,27 +69,23 @@
 
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <h1 data-hero-title><span>Small UI fixes.</span> <span>Zero tokens.</span><span class="select-box" aria-hidden="true"><span class="select-tag">‹h1› Hero.tsx:8</span><i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i></span></h1>
+            <div class="hero-title">
+              <h1 data-hero-title><span>Small UI fixes.</span> <span>Zero tokens.</span><span class="select-box" aria-hidden="true"><i class="h h-tl"></i><i class="h h-tr"></i><i class="h h-bl"></i><i class="h h-br"></i></span></h1>
+              <div class="hero-bar" role="toolbar" aria-label="Edit the headline" data-hero-bar>
+                <div class="bar-sizes" role="group" aria-label="Text size" data-hero-sizes>
+                  <button type="button" data-v="5xl">5xl</button><button type="button" data-v="6xl">6xl</button><button type="button" data-v="7xl" aria-pressed="true">7xl</button><button type="button" data-v="8xl">8xl</button>
+                </div>
+                <div class="bar-colors" role="group" aria-label="Colour" data-hero-colors>
+                  <button type="button" data-v="night" aria-pressed="true" aria-label="night" style="--sw:#2a1208"></button><button type="button" data-v="laterite" aria-label="laterite" style="--sw:#8e3412"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
+                </div>
+              </div>
+            </div>
             <p class="lede hero-lede">Brushup puts a design panel on your running app. Change what you see and it is written into your code, no prompt needed. Claude gets only the work that needs real code.</p>
             <div class="hero-actions">
               <div class="cmd"><code>npx brushup init --mcp</code><button type="button" data-copy="npx brushup init --mcp" data-copied="Setup command copied. Run it in your project." aria-label="Copy the setup command">Copy</button></div>
               <button class="btn btn-paper" type="button" data-copy-from="#agent-prompt" data-copied="Prompt copied. Paste it into Claude Code.">Let your agent install it</button>
             </div>
             <p class="hero-proof" data-npm>Free and MIT licensed. Runs on your machine.</p>
-          </div>
-
-          <div class="float-card hero-card" data-hero-card>
-            <div class="fc-head"><span class="fc-title">Hero.tsx</span><span class="fc-saved" data-hero-saved><i></i>Try me</span></div>
-            <p class="fc-label" id="hp-label">Text size</p>
-            <div class="mini-steps" role="group" aria-labelledby="hp-label" data-hero-sizes>
-              <button type="button" data-v="5xl">5xl</button><button type="button" data-v="6xl">6xl</button><button type="button" data-v="7xl" aria-pressed="true">7xl</button><button type="button" data-v="8xl">8xl</button>
-            </div>
-            <p class="fc-label" id="hc-label">Colour</p>
-            <div class="mini-swatches" role="group" aria-labelledby="hc-label" data-hero-colors>
-              <button type="button" data-v="night" aria-pressed="true" aria-label="night" style="--sw:#2a1208"></button><button type="button" data-v="laterite" aria-label="laterite" style="--sw:#8e3412"></button><button type="button" data-v="rose" aria-label="rose" style="--sw:#c8185e"></button><button type="button" data-v="teal" aria-label="teal" style="--sw:#155e68"></button>
-            </div>
-            <pre class="fc-diff" data-hero-diff><span>  className="text-7xl text-night"</span></pre>
-            <p class="fc-hint">Click a size or colour to edit the headline. <a href="#try">More in the playground</a></p>
           </div>
         </div>
       </section>

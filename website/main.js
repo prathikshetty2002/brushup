@@ -378,29 +378,20 @@ if (mini) {
   renderChecks();
 }
 
-// The hero's Hero.tsx card: size and colour restyle the headline, and the line updates.
-const heroCard = document.querySelector('[data-hero-card]');
-if (heroCard) {
+// The toolbar on the headline: size and colour restyle it in place.
+const heroBar = document.querySelector('[data-hero-bar]');
+if (heroBar) {
   const title = document.querySelector('[data-hero-title]');
-  const heroDiff = heroCard.querySelector('[data-hero-diff]');
-  const saved = heroCard.querySelector('[data-hero-saved]');
   const SCALE = { '5xl': 0.72, '6xl': 0.86, '7xl': 1, '8xl': 1.14 };
   const INK = { night: '#2a1208', laterite: '#8e3412', rose: '#c8185e', teal: '#155e68' };
-  const hero = { size: '7xl', color: 'night' };
-  const pick = (group, key) => heroCard.querySelector(group).addEventListener('click', (e) => {
+  const pick = (group, apply) => heroBar.querySelector(group).addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b));
-    hero[key] = b.dataset.v;
-    title.style.setProperty('--title-scale', SCALE[hero.size]);
-    title.style.color = INK[hero.color];
-    const was = 'className="text-7xl text-night"';
-    const now = `className="text-${hero.size} text-${hero.color}"`;
-    heroDiff.innerHTML = was === now ? `<span>  ${was}</span>` : `<span class="del">- ${was}</span><span class="add">+ ${now}</span>`;
-    saved.innerHTML = '<i></i>Saved';
+    apply(b.dataset.v);
   });
-  pick('[data-hero-sizes]', 'size');
-  pick('[data-hero-colors]', 'color');
+  pick('[data-hero-sizes]', (v) => title.style.setProperty('--title-scale', SCALE[v]));
+  pick('[data-hero-colors]', (v) => { title.style.color = INK[v]; });
 }
 
 // Feature examples: one card, three tabs.
