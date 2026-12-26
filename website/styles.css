@@ -343,13 +343,21 @@ section { position: relative; }
 .faq details p { padding: 0 22px 20px; color: var(--text-soft); max-width: 42rem; }
 
 /* Install: do it yourself, or hand your agent a prompt */
-.install { position: relative; overflow: hidden; display: grid; align-items: start; min-height: min(60vw, 960px); padding: var(--section) 0; background: var(--sand); color: var(--night); }
-.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%;
-  /* the copy sits on plain sand; the print rises below it */
-  -webkit-mask: linear-gradient(transparent 38%, #000 62%); mask: linear-gradient(transparent 38%, #000 62%); }
+.install { position: relative; overflow: hidden; display: grid; align-items: center; min-height: min(56.25vw, 960px); padding: 72px 0; background: var(--sand); color: var(--night); }
+.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* narrower: slide the print left with the card, so the camel's head stays beside it */
+@media (max-width: 1100px) { .install-art { object-position: calc(100vw - 1120px) 100%; } }
 .install-copy h2 { color: var(--night); }
 .install-grid { position: relative; }
-.install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 80px); align-items: start; }
+/* tablets and up: one card holds the copy and the steps, so no text sits on the print */
+@media (min-width: 641px) {
+  .install-card { width: min(480px, 100%); margin-left: auto; padding: 8px; border-radius: 24px; background: #fffaf2; box-shadow: var(--lift); }
+  .install-card .install-copy { gap: 12px; padding: 24px 20px 22px; }
+  .install-card .install-copy h2 { font-size: 2.25rem; }
+  .install-card .install-copy p { font-size: 1rem; line-height: 1.55; color: var(--text-soft); }
+  .install-card .install-copy .install-meta { font-size: 0.875rem; color: var(--ink-deep); }
+  .install-card .setup { padding: 0; box-shadow: none; background: none; }
+}
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: var(--night); font-size: 1.125rem; max-width: 30rem; }
 .install-copy .install-meta { font-size: 0.9375rem; color: var(--ink-deep); }
@@ -413,7 +421,7 @@ section { position: relative; }
   .nav-gh { display: none; }
   .nav-install { margin-left: auto; }
   .faq-art { flex: none; max-width: 260px; min-height: 0; aspect-ratio: 1 / 1.15; }
-  .section-head, .faq-grid, .install-grid { grid-template-columns: 1fr; }
+  .section-head, .faq-grid { grid-template-columns: 1fr; }
   .demo-grid, .features-grid { grid-template-columns: 1fr; }
   .studio { grid-template-columns: minmax(0, 1fr) 288px; gap: 16px; }
 }
@@ -449,7 +457,8 @@ section { position: relative; }
   .install { padding-top: 80px; padding-bottom: 430px; background: #eec29b; }
   .install-art { top: auto; bottom: 0; height: 640px; object-position: 26% 100%; }
   .install-art { -webkit-mask: linear-gradient(transparent, #000 30%); mask: linear-gradient(transparent, #000 30%); }
-  .install { min-height: 0; }
+  .install { min-height: 0; align-items: start; }
+  .install-card { display: grid; gap: 32px; }
   .fcard-tabs button { padding: 0 8px; }
   .features .feature-card { max-width: none; margin: 0; }
   .app-body { min-height: 420px; padding: 20px; background-position: 15% 100%; }
