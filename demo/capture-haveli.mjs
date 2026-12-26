@@ -1,13 +1,13 @@
 /**
- * Takes the website screenshots of Brushup running on the Kesar Mahal example (examples/haveli), at 2x.
+ * Takes the website screenshots of Brushup running on the Kesar Mahal example (examples/haveli), at 3x.
  * Everything is real: Chrome drives the page and the edits are written to the example's source. It runs on a
- * throwaway copy of the example with its own git repo, so the Changes tab shows a real diff.
+ * throwaway copy of the example with its own git repo, so the diffs it prints are real.
  *
  * Prerequisites: `npm install` in examples/haveli, Google Chrome.
  *   node demo/capture-haveli.mjs          # writes demo/out/haveli-shots/*.png
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,7 @@ const vite = spawn(path.join(APP, 'node_modules', '.bin', 'vite'), ['--port', St
 for (let i = 0; i < 100 && !(await fetch(URL).then((r) => r.ok).catch(() => false)); i++) await sleep(200);
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars'] });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 3, colorScheme: 'light', reducedMotion: 'reduce' });
 await context.addInitScript(() => { try { localStorage.clear(); } catch { /* none */ } });
 const page = await context.newPage();
 
@@ -67,52 +67,55 @@ const retype = async (locator, text) => {
   await sleep(1500);
 };
 
-/* 1. Edit: retype the headline, then select it again so the Style tab shows. */
+/* Each shot is a tight crop of the page, plus the text Brushup wrote for it, which the website shows as real text. */
+const crop = async (name, box, pad) => {
+  await sleep(600);
+  await page.screenshot({ path: path.join(OUT, `${name}.png`), clip: { x: box.x - pad[3], y: box.y - pad[0], width: box.width + pad[1] + pad[3], height: box.height + pad[0] + pad[2] } });
+  console.log('saved', name);
+};
+const diff = (name) => {
+  console.log(`--- ${name}\n${execFileSync('git', ['diff', '-U0'], { cwd: STAGE, encoding: 'utf8' })}`);
+  git('checkout', '--', 'src');
+};
+const heroLink = (text) => page.locator('#top a:visible', { hasText: text });
+
+/* 1. Edit: one button, retyped and selected. A wide window keeps the panel off the crop. */
+await page.setViewportSize({ width: 1800, height: 900 });
 await open();
-const headline = page.locator('h1:visible').first();
-await retype(headline, 'Sleep inside a sandstone palace.');
+await retype(heroLink('See the rooms'), 'Choose your room');
 await page.keyboard.press('Escape');
-await sleep(400);
-await headline.click();
-await sleep(800);
-await shot('edit');
+await heroLink('Choose your room').click();
+await crop('edit', await heroLink('Choose your room').boundingBox(), [36, 185, 34, 40]);
+diff('edit');
+await page.setViewportSize({ width: 1440, height: 900 });
 
-/* 2. Notes: a request that needs real code, pinned on the booking bar, and the notes file Claude reads. */
-await page.locator('#book form').scrollIntoViewIfNeeded();
-await sleep(400);
-await page.locator('#book form').click({ position: { x: 6, y: 6 } });
-await sleep(500);
-await page.keyboard.press('n');
-await sleep(400);
-await page.locator('textarea').fill('Turn Arrive and Leave into a real date picker. Block past dates, show the price per night under each day, and update the total when the dates change.');
-await page.getByRole('button', { name: 'Save note' }).click();
-await sleep(1200);
-await tab('notes');
-await page.evaluate(() => window.scrollBy(0, 240));
-await sleep(600);
-await shot('notes');
-await cp(path.join(STAGE, '.brushup', 'notes.md'), path.join(OUT, 'notes.md')).catch(() => console.log('no notes.md'));
-
-/* 3. Checks: the contrast problem under the booking bar, opened. */
+/* 2. Checks: the contrast problem under the booking bar, opened, then fixed. */
 await open();
 await tab('a11y');
 const contrast = page.locator('.a11yhead', { hasText: /contrast/i }).first();
 await contrast.click();
 await sleep(500);
-await page.locator('#book p').scrollIntoViewIfNeeded();
-await sleep(500);
-await shot('checks');
+await shot('checks-full');
+await crop('checks', await contrast.boundingBox(), [0, 0, 105, 0]);
+await page.locator('.a11ybody .apply').first().click();
+await sleep(1500);
+diff('checks');
 
-/* 4. Changes: one clean edit on a fresh page, then the diff Brushup wrote. */
+/* 3. Notes: a request that needs real code, pinned on the booking bar, and the notes file Claude reads. */
 await open();
-await retype(page.locator('#top a:visible', { hasText: 'See the rooms' }), 'Choose your room');
-await page.keyboard.press('Escape');
-await page.evaluate(() => window.scrollTo(0, 0));
-await tab('changes');
-await sleep(800);
-await page.locator('.chfile summary').first().click();
-await sleep(600);
-await shot('changes');
+await page.locator('#book form').scrollIntoViewIfNeeded();
+await page.evaluate(() => window.scrollBy(0, 240));
+await sleep(400);
+await page.locator('#book form').click({ position: { x: 6, y: 6 } });
+await sleep(500);
+await page.keyboard.press('n');
+await sleep(400);
+await page.locator('textarea').fill('Show the price per night under each day, and grey out the dates that are full.');
+await page.getByRole('button', { name: 'Save note' }).click();
+await sleep(1200);
+await shot('notes-full');
+await crop('notes', await page.locator('#book form').boundingBox(), [40, -440, 14, 34]);
+console.log(await readFile(path.join(STAGE, '.brushup', 'notes.md'), 'utf8').catch(() => 'no notes.md'));
 
 await browser.close();
 try { process.kill(-vite.pid); } catch { vite.kill(); }

@@ -96,6 +96,11 @@ if (mini) {
   const notesOut = $('[data-notes]');
   const noteCount = $('[data-note-count]');
   const noteText = $('[data-note-text]');
+  const out = $('[data-out]');
+  // The code beside the panel: Hero.tsx, or the notes file once a note is being written.
+  const showOut = (which) => { out.dataset.out = which; };
+  $('#pt-note').addEventListener('click', () => showOut('notes'));
+  for (const id of ['#pt-style', '#pt-check']) $(id).addEventListener('click', () => showOut('diff'));
 
   const SIZES = { sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem' };
   const SPACE = { '[15px]': '15px', 0: '0', 2: '8px', 4: '16px', 6: '24px', 8: '32px', 10: '40px' };
@@ -192,6 +197,8 @@ if (mini) {
       i++; j++;
     }
     diff.innerHTML = rows.join('');
+    const first = diff.querySelector('.del, .add');
+    diff.scrollTop = first ? Math.max(0, first.offsetTop - diff.offsetTop - 14) : 0;
     count.textContent = edits === 0 ? 'No edits yet' : `${edits} ${edits === 1 ? 'edit' : 'edits'} written, 0 prompts`;
   }
 
@@ -269,6 +276,7 @@ if (mini) {
   function arrange(next) {
     order = next;
     edits += 1;
+    showOut('diff');
     renderPanel();
     renderDiff();
     renderNotes();
@@ -296,6 +304,7 @@ if (mini) {
     const before = JSON.stringify(s);
     Object.assign(s, patch);
     if (JSON.stringify(s) !== before) edits += 1;
+    showOut('diff');
     paint(selected);
     renderPanel();
     renderDiff();
@@ -322,6 +331,7 @@ if (mini) {
       if (keep && text && text !== state[key].text) {
         state[key].text = text;
         edits += 1;
+        showOut('diff');
         renderDiff();
       }
       paint(key);

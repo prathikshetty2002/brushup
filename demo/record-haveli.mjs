@@ -4,7 +4,8 @@
  * from git. The cursor, the click ripples and the captions are drawn on top of the page for the recording only.
  *
  * Prerequisites: `npm install` in examples/haveli, Google Chrome, ffmpeg.
- *   node demo/record-haveli.mjs       # writes demo/out/brushup-demo.mp4
+ *   node demo/record-haveli.mjs         # the full tour, demo/out/brushup-demo.mp4
+ *   node demo/record-haveli.mjs --loop  # the short silent loop on the website, demo/out/brushup-loop.mp4
  * It runs on a throwaway copy of the example with its own git repo, so the Changes tab shows a real diff and the
  * example itself is never touched.
  */
@@ -22,8 +23,10 @@ const OUT = path.join(HERE, 'out');
 const PORT = 5303;
 const URL = `http://localhost:${PORT}/`;
 const CHROME = process.env.CHROME ?? '/usr/bin/google-chrome-stable';
-const W = 1600;
-const H = 900;
+/* The loop plays in a small frame on the website, so it is recorded on a smaller page. */
+const LOOP = process.argv.includes('--loop');
+const W = LOOP ? 1280 : 1600;
+const H = LOOP ? 720 : 900;
 const FPS = 30;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -82,8 +85,8 @@ const context = await browser.newContext({ viewport: { width: W, height: H }, co
 await context.addInitScript(() => { try { localStorage.clear(); } catch { /* none */ } });
 const page = await context.newPage();
 
-const mp4 = path.join(OUT, 'brushup-demo.mp4');
-const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
+const mp4 = path.join(OUT, LOOP ? 'brushup-loop.mp4' : 'brushup-demo.mp4');
+const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', LOOP ? '25' : '18', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
 const ffmpegDone = new Promise((resolve) => ffmpeg.on('close', () => resolve()));
 const cdp = await context.newCDPSession(page);
 let latest = null;
@@ -96,6 +99,7 @@ await page.goto(URL, { waitUntil: 'networkidle' });
 await page.locator('[data-tab=style]').waitFor();
 await page.evaluate(() => document.fonts.ready);
 await page.evaluate(OVERLAY);
+if (LOOP) await page.addStyleTag({ content: '#demo-cap { top: auto !important; bottom: 92px; font-size: 22px !important; }' });
 await sleep(800);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
 const startedAt = Date.now();
@@ -165,84 +169,116 @@ const tab = async (name) => click(page.locator(`[data-tab=${name}]`));
 const type = (text, delay = 55) => page.keyboard.type(text, { delay });
 
 /* ---- the story ---- */
-const headline = page.locator('h1:visible').first();
-await sleep(1200);
-await say('Kesar Mahal', 'A real React + Tailwind site. Brushup is running on it.');
-await sleep(2600);
+/* The loop: select, retype, resize, read the diff. No title card, so it starts again cleanly. */
+async function loop() {
+  const headline = page.locator('h1:visible').first();
+  await say('1', 'Click anything on your running app.');
+  await sleep(500);
+  await click(headline);
+  await sleep(900);
+  await say('2', 'Retype it.');
+  await doubleClick(headline);
+  await page.keyboard.press('Control+A');
+  await type('Sleep inside a sandstone palace.', 38);
+  await page.keyboard.press('Enter');
+  await sleep(1100);
+  await say('3', 'Resize it.');
+  await page.keyboard.press('Escape');
+  await click(headline);
+  await sleep(400);
+  await click(page.getByRole('button', { name: '7xl', exact: true }));
+  await sleep(1500);
+  await say('4', 'It is already in your code.');
+  await tab('changes');
+  await sleep(500);
+  await click(page.locator('.chfile summary').first());
+  await sleep(4000);
+  await hush();
+  await sleep(300);
+}
 
-// 1. select, retype
-await say('1', 'Click anything to select it.');
-await click(headline);
-await sleep(1700);
-await say('2', 'Double-click to retype it. Written straight to your JSX.');
-await doubleClick(headline);
-await sleep(500);
-await page.keyboard.press('Control+A');
-await sleep(250);
-await type('Sleep inside a sandstone palace.');
-await sleep(500);
-await page.keyboard.press('Enter');
-await sleep(1600);
-await page.keyboard.press('Escape');
-await sleep(700);
+async function tour() {
+  const headline = page.locator('h1:visible').first();
+  await sleep(1200);
+  await say('Kesar Mahal', 'A real React + Tailwind site. Brushup is running on it.');
+  await sleep(2600);
 
-// 2. resize a button with the style panel
-await say('3', 'Resize, space, recolour. It writes Tailwind classes, not inline styles.');
-await click(page.locator('#top a:visible', { hasText: 'See the rooms' }));
-await sleep(1300);
-await page.locator('[data-prop="height"]').scrollIntoViewIfNeeded();
-await sleep(500);
-await click(page.locator('[data-prop="height"]'));
-await page.keyboard.press('Control+A');
-await sleep(200);
-await type('56', 90);
-await page.keyboard.press('Enter');
-await sleep(2600);
+  // 1. select, retype
+  await say('1', 'Click anything to select it.');
+  await click(headline);
+  await sleep(1700);
+  await say('2', 'Double-click to retype it. Written straight to your JSX.');
+  await doubleClick(headline);
+  await sleep(500);
+  await page.keyboard.press('Control+A');
+  await sleep(250);
+  await type('Sleep inside a sandstone palace.');
+  await sleep(500);
+  await page.keyboard.press('Enter');
+  await sleep(1600);
+  await page.keyboard.press('Escape');
+  await sleep(700);
 
-// 3. structure: swap the two buttons, delete the line above the headline, undo it
-await say('4', 'Reorder with Alt + arrows. Delete anything, and undo it.');
-await click(page.locator('#top a:visible', { hasText: 'What to do here' }));
-await sleep(1300);
-await page.keyboard.press('Alt+ArrowUp');
-await sleep(2600);
-await click(page.locator('#top p:visible', { hasText: 'A heritage stay near Jaisalmer' }));
-await sleep(1100);
-await page.keyboard.press('Delete');
-await sleep(2200);
-await click(page.locator('.undo'));
-await sleep(2200);
+  // 2. resize a button with the style panel
+  await say('3', 'Resize, space, recolour. It writes Tailwind classes, not inline styles.');
+  await click(page.locator('#top a:visible', { hasText: 'See the rooms' }));
+  await sleep(1300);
+  await page.locator('[data-prop="height"]').scrollIntoViewIfNeeded();
+  await sleep(500);
+  await click(page.locator('[data-prop="height"]'));
+  await page.keyboard.press('Control+A');
+  await sleep(200);
+  await type('56', 90);
+  await page.keyboard.press('Enter');
+  await sleep(2600);
 
-// 4. checks
-await say('5', 'Checks finds real problems, and says which standard each comes from.');
-await tab('a11y');
-await sleep(1500);
-await click(page.locator('.a11yhead').first());
-await sleep(2600);
-await say('6', 'One click fixes it. Written to your source.');
-await click(page.locator('.a11ybody .apply').first());
-await sleep(2500);
+  // 3. structure: swap the two buttons, delete the line above the headline, undo it
+  await say('4', 'Reorder with Alt + arrows. Delete anything, and undo it.');
+  await click(page.locator('#top a:visible', { hasText: 'What to do here' }));
+  await sleep(1300);
+  await page.keyboard.press('Alt+ArrowUp');
+  await sleep(2600);
+  await click(page.locator('#top p:visible', { hasText: 'A heritage stay near Jaisalmer' }));
+  await sleep(1100);
+  await page.keyboard.press('Delete');
+  await sleep(2200);
+  await click(page.locator('.undo'));
+  await sleep(2200);
 
-// 5. alt text
-await say('7', 'A photo with no alt text? Write it right here.');
-await click(page.locator('.a11yhead', { hasText: 'camel.webp' }));
-await sleep(1300);
-await click(page.getByRole('button', { name: 'Write alt text' }));
-await sleep(1100);
-await type('A camel in a patterned saddle cloth, the fort on the ridge behind', 38);
-await page.keyboard.press('Enter');
-await sleep(2400);
+  // 4. checks
+  await say('5', 'Checks finds real problems, and says which standard each comes from.');
+  await tab('a11y');
+  await sleep(1500);
+  await click(page.locator('.a11yhead').first());
+  await sleep(2600);
+  await say('6', 'One click fixes it. Written to your source.');
+  await click(page.locator('.a11ybody .apply').first());
+  await sleep(2500);
 
-// 6. the diff
-await say('8', 'Every edit is a small change to your files. Here is the diff.');
-await tab('changes');
-await sleep(1500);
-await click(page.locator('.chfile summary').first());
-await sleep(3600);
-await hush();
+  // 5. alt text
+  await say('7', 'A photo with no alt text? Write it right here.');
+  await click(page.locator('.a11yhead', { hasText: 'camel.webp' }));
+  await sleep(1300);
+  await click(page.getByRole('button', { name: 'Write alt text' }));
+  await sleep(1100);
+  await type('A camel in a patterned saddle cloth, the fort on the ridge behind', 38);
+  await page.keyboard.press('Enter');
+  await sleep(2400);
 
-// closing card
-await page.evaluate(() => window.demo.card('<h1>Brushup<i>.</i></h1><p>Fix the small stuff on the page itself.</p><code>npx brushup init</code>'));
-await sleep(3800);
+  // 6. the diff
+  await say('8', 'Every edit is a small change to your files. Here is the diff.');
+  await tab('changes');
+  await sleep(1500);
+  await click(page.locator('.chfile summary').first());
+  await sleep(3600);
+  await hush();
+
+  // closing card
+  await page.evaluate(() => window.demo.card('<h1>Brushup<i>.</i></h1><p>Fix the small stuff on the page itself.</p><code>npx brushup init</code>'));
+  await sleep(3800);
+}
+
+await (LOOP ? loop() : tour());
 
 clearInterval(pump);
 ffmpeg.stdin.end();

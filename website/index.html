@@ -100,16 +100,16 @@
           <h2 id="demo-title" class="demo-title">See it on a real site.</h2>
           <div class="demo-grid">
           <div class="demo-copy">
-            <p>Kesar Mahal is the example project that ships with Brushup. Every edit in this recording is real.</p>
+            <p>Kesar Mahal is the example project that ships with Brushup. Every edit in this 15-second recording is real.</p>
             <ol class="demo-steps">
               <li><span><strong>Select and retype.</strong> Double-click any text and the JSX changes.</span></li>
-              <li><span><strong>Resize and reorder.</strong> Brushup writes Tailwind classes, never inline styles.</span></li>
-              <li><span><strong>Fix what Checks finds.</strong> One click, then review it as a normal git diff.</span></li>
+              <li><span><strong>Resize it.</strong> Brushup writes Tailwind classes, never inline styles.</span></li>
+              <li><span><strong>Read the diff.</strong> One small change in git, ready to review.</span></li>
             </ol>
             <a class="link" href="https://github.com/prathikshetty2002/brushup/tree/main/examples/haveli">Run the example yourself</a>
           </div>
           <figure class="video-frame">
-            <video src="/media/demo-kesar.mp4" poster="/media/demo-kesar-poster.webp" width="1600" height="900" muted loop playsinline preload="none" data-autoplay aria-label="Brushup editing the Kesar Mahal example: retyping the headline, resizing a button, fixing a contrast problem, adding alt text, then showing the diff"></video>
+            <video src="/media/demo-loop.mp4" poster="/media/demo-loop-poster.webp" width="1280" height="720" muted loop playsinline preload="none" data-autoplay aria-label="Brushup on the Kesar Mahal example: the headline is selected, retyped and made larger, then the Changes tab shows the diff in Hero.tsx"></video>
             <button class="video-toggle" type="button" data-video-toggle aria-label="Pause the demo">Pause</button>
           </figure>
           </div>
@@ -138,16 +138,28 @@
               </div>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-edit" aria-labelledby="ft-edit">
-              <img src="/media/shot-edit.webp" alt="The hero button retyped to Choose your room on the page, beside the Changes tab showing the one-line diff in Hero.tsx" width="1350" height="590" />
-              <p>Double-click a button, type "Choose your room", and Brushup changes that one line in <code>Hero.tsx</code>. You review it in the Changes tab or in git.</p>
+              <div class="fx-shot fx-shot-edit"><img src="/media/fx-edit.webp" alt="The hero button selected on the page and retyped to Choose your room" width="1188" height="354" loading="lazy" /></div>
+              <div class="diff fx-code">
+                <div class="diff-head"><code>Hero.tsx:15</code><span>1 line</span></div>
+                <pre><span class="del">- &lt;Button href="#rooms"&gt;<mark>See the rooms</mark>&lt;/Button&gt;</span><span class="add">+ &lt;Button href="#rooms"&gt;<mark>Choose your room</mark>&lt;/Button&gt;</span></pre>
+              </div>
+              <p>Double-click a button and type. Brushup changes that one line.</p>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-check" aria-labelledby="ft-check" hidden>
-              <img src="/media/shot-checks.webp" alt="A faint line under the booking bar, and the Checks tab explaining its 1.7 to 1 contrast with a fix" width="1500" height="551" />
-              <p>The line under the booking bar is 1.7 : 1 contrast. Checks names the WCAG rule and offers a colour that passes.</p>
+              <div class="fx-shot fx-shot-check"><img src="/media/fx-check.webp" alt="The Checks tab explaining that the text under the booking bar has 1.7 to 1 contrast, with a button that changes the colour" width="732" height="501" loading="lazy" /></div>
+              <div class="diff fx-code">
+                <div class="diff-head"><code>BookingBar.tsx:24</code><span>1 line</span></div>
+                <pre><span class="del">- text-sm <mark>text-[#d4b896]</mark></span><span class="add">+ text-sm <mark>text-[#8b6639]</mark></span></pre>
+              </div>
+              <p>Checks finds the hard-to-read line, names the WCAG rule and offers a colour that passes.</p>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-note" aria-labelledby="ft-note" hidden>
-              <img src="/media/shot-notes.webp" alt="A note pinned to the booking form asking for a real date picker with blocked past dates, nightly prices and a running total" width="1330" height="734" />
-              <p>Claude reads the note with <code>BookingBar.tsx:10</code> and the form's classes, through MCP or <code>/brushup-notes</code>.</p>
+              <div class="fx-shot fx-shot-note"><img src="/media/fx-note.webp" alt="The booking form selected on the page with note 1 pinned to it" width="1326" height="438" loading="lazy" /></div>
+              <div class="diff fx-code">
+                <div class="diff-head"><code>.brushup/notes.md</code><span>1 open note</span></div>
+                <pre><span>Show the price per night under each day, and grey out the dates that are full.</span><span class="dim">- Where: BookingBar.tsx:10</span><span class="dim">- Element: &lt;form&gt;</span></pre>
+              </div>
+              <p>Claude reads the note with its file and line, through MCP or <code>/brushup-notes</code>.</p>
             </div>
           </div>
           </div>
@@ -158,7 +170,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="try-title">Try the panel right here.</h2>
-            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. <span class="desk-only">Below is what Brushup would write.</span></p>
+            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. <span class="desk-only">The code on the right is what Brushup would write.</span></p>
           </div>
 
           <div class="studio">
@@ -212,16 +224,16 @@
               </div>
               <button class="link reset" type="button" data-reset>Undo all</button>
             </div>
-          </div>
 
-          <div class="outputs">
-            <div class="diff" aria-live="polite">
-              <div class="diff-head"><code>src/components/Hero.tsx</code><span data-count>No edits yet</span></div>
-              <pre data-diff></pre>
-            </div>
-            <div class="diff notes-out" aria-live="polite">
-              <div class="diff-head"><code>.brushup/notes.md</code><span data-note-count>No notes yet</span></div>
-              <pre data-notes>Pin a note and it shows up here, the way Claude reads it.</pre>
+            <div class="outputs" data-out="diff">
+              <div class="diff code-out" aria-live="polite">
+                <div class="diff-head"><code>src/components/Hero.tsx</code><span data-count>No edits yet</span></div>
+                <pre data-diff></pre>
+              </div>
+              <div class="diff notes-out" aria-live="polite">
+                <div class="diff-head"><code>.brushup/notes.md</code><span data-note-count>No notes yet</span></div>
+                <pre data-notes>Pin a note and it shows up here, the way Claude reads it.</pre>
+              </div>
             </div>
           </div>
         </div>
@@ -233,65 +245,64 @@
             <h2 id="compare-title">How it compares.</h2>
             <p>Brushup is for the small visual fixes. For everything bigger, it hands the work to your agent.</p>
           </div>
-          <p class="compare-swipe" aria-hidden="true">Swipe the table to see more →</p>
           <div class="compare-scroll" tabindex="0" role="region" aria-labelledby="compare-title">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <td></td>
-                  <th scope="col" class="is-us">Brushup</th>
-                  <th scope="col">Asking your agent</th>
-                  <th scope="col">Hosted visual editors</th>
-                  <th scope="col">Design tools</th>
+            <table role="table" class="compare-table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <td role="cell"></td>
+                  <th role="columnheader" scope="col" class="is-us">Brushup</th>
+                  <th role="columnheader" scope="col">Asking your agent</th>
+                  <th role="columnheader" scope="col">Hosted visual editors</th>
+                  <th role="columnheader" scope="col">Design tools</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Changes your real source files</th>
-                  <td class="is-us"><b class="yes">Yes</b>, one line at a time</td>
-                  <td><b class="yes">Yes</b></td>
-                  <td>Often their own copy, or an import step</td>
-                  <td><b class="no">No</b>, a handoff</td>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th role="rowheader" scope="row">Changes your real source files</th>
+                  <td role="cell" class="is-us"><b class="yes">Yes</b>, one line at a time</td>
+                  <td role="cell"><b class="yes">Yes</b></td>
+                  <td role="cell">Often their own copy, or an import step</td>
+                  <td role="cell"><b class="no">No</b>, a handoff</td>
                 </tr>
-                <tr>
-                  <th scope="row">Cost of a small tweak</th>
-                  <td class="is-us"><b class="yes">None</b></td>
-                  <td>Tokens and a wait</td>
-                  <td>A subscription</td>
-                  <td>A seat, then someone codes it</td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Cost of a small tweak</th>
+                  <td role="cell" class="is-us"><b class="yes">None</b></td>
+                  <td role="cell">Tokens and a wait</td>
+                  <td role="cell">A subscription</td>
+                  <td role="cell">A seat, then someone codes it</td>
                 </tr>
-                <tr>
-                  <th scope="row">Runs in your own app and dev server</th>
-                  <td class="is-us"><b class="yes">Yes</b></td>
-                  <td><b class="yes">Yes</b></td>
-                  <td>Usually in their cloud</td>
-                  <td><b class="no">No</b></td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Runs in your own app and dev server</th>
+                  <td role="cell" class="is-us"><b class="yes">Yes</b></td>
+                  <td role="cell"><b class="yes">Yes</b></td>
+                  <td role="cell">Usually in their cloud</td>
+                  <td role="cell"><b class="no">No</b></td>
                 </tr>
-                <tr>
-                  <th scope="row">See it before it's written</th>
-                  <td class="is-us"><b class="yes">Yes</b>, live on the page</td>
-                  <td>Only after it runs</td>
-                  <td><b class="yes">Yes</b></td>
-                  <td>In a mock-up</td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">See it before it's written</th>
+                  <td role="cell" class="is-us"><b class="yes">Yes</b>, live on the page</td>
+                  <td role="cell">Only after it runs</td>
+                  <td role="cell"><b class="yes">Yes</b></td>
+                  <td role="cell">In a mock-up</td>
                 </tr>
-                <tr>
-                  <th scope="row">Account or upload needed</th>
-                  <td class="is-us"><b class="yes">No</b>, runs locally</td>
-                  <td>Your agent's account</td>
-                  <td>Yes</td>
-                  <td>Yes</td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Account or upload needed</th>
+                  <td role="cell" class="is-us"><b class="yes">No</b>, runs locally</td>
+                  <td role="cell">Your agent's account</td>
+                  <td role="cell">Yes</td>
+                  <td role="cell">Yes</td>
                 </tr>
-                <tr>
-                  <th scope="row">Big features and new logic</th>
-                  <td class="is-us">Leave a note for Claude</td>
-                  <td><b class="yes">Yes</b></td>
-                  <td>Some</td>
-                  <td><b class="no">No</b></td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Big features and new logic</th>
+                  <td role="cell" class="is-us">Leave a note for Claude</td>
+                  <td role="cell"><b class="yes">Yes</b></td>
+                  <td role="cell">Some</td>
+                  <td role="cell"><b class="no">No</b></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="compare-note">Brushup works alongside your agent, not instead of it.</p>
+          <p class="compare-note">Brushup works alongside your agent, not instead of it. <span class="phone-only">The full table, with hosted editors and design tools, is on wider screens.</span></p>
         </div>
       </section>
 
