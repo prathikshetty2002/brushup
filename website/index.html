@@ -130,7 +130,6 @@
           <img class="stage-art" src="/media/print-arch.webp" srcset="/media/print-arch-1080.webp 1080w, /media/print-arch.webp 1672w" sizes="(max-width: 1020px) 100vw, 660px" alt="" width="1672" height="941" loading="lazy" />
           <div class="feature-card">
             <div class="fcard-head">
-              <div><p class="fcard-title">Kesar Mahal</p><p class="fcard-sub">examples/haveli</p></div>
               <div class="fcard-tabs" role="tablist" aria-label="Examples">
                 <button type="button" role="tab" aria-selected="true" aria-controls="fx-edit" id="ft-edit" data-ftab>Edit</button>
                 <button type="button" role="tab" aria-selected="false" aria-controls="fx-check" id="ft-check" tabindex="-1" data-ftab>Checks</button>
@@ -138,12 +137,12 @@
               </div>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-edit" aria-labelledby="ft-edit">
-              <div class="fx-shot fx-shot-edit"><img src="/media/fx-edit.webp" alt="The hero button selected on the page and retyped to Choose your room" width="1188" height="354" loading="lazy" /></div>
+              <div class="fx-shot fx-shot-edit"><img src="/media/fx-edit-2.webp" alt="The hero button selected on the page and retyped to Choose your room" width="1266" height="564" loading="lazy" /></div>
               <div class="diff fx-code">
                 <div class="diff-head"><code>Hero.tsx:15</code><span>1 line</span></div>
                 <pre><span class="del">- &lt;Button href="#rooms"&gt;<mark>See the rooms</mark>&lt;/Button&gt;</span><span class="add">+ &lt;Button href="#rooms"&gt;<mark>Choose your room</mark>&lt;/Button&gt;</span></pre>
               </div>
-              <p>Double-click a button and type. Brushup changes that one line.</p>
+              <p>Double-click, type, and that one line changes.</p>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-check" aria-labelledby="ft-check" hidden>
               <div class="fx-shot fx-shot-check"><img src="/media/fx-check.webp" alt="The Checks tab explaining that the text under the booking bar has 1.7 to 1 contrast, with a button that changes the colour" width="732" height="501" loading="lazy" /></div>
@@ -151,15 +150,15 @@
                 <div class="diff-head"><code>BookingBar.tsx:24</code><span>1 line</span></div>
                 <pre><span class="del">- text-sm <mark>text-[#d4b896]</mark></span><span class="add">+ text-sm <mark>text-[#8b6639]</mark></span></pre>
               </div>
-              <p>Checks finds the hard-to-read line, names the WCAG rule and offers a colour that passes.</p>
+              <p>Checks finds hard-to-read text and offers a colour that passes.</p>
             </div>
             <div class="fpanel" role="tabpanel" id="fx-note" aria-labelledby="ft-note" hidden>
-              <div class="fx-shot fx-shot-note"><img src="/media/fx-note.webp" alt="The booking form selected on the page with note 1 pinned to it" width="1326" height="438" loading="lazy" /></div>
+              <div class="fx-shot fx-shot-note"><img src="/media/fx-note-2.webp" alt="The booking form selected on the page with note 1 pinned to it" width="1272" height="564" loading="lazy" /></div>
               <div class="diff fx-code">
                 <div class="diff-head"><code>.brushup/notes.md</code><span>1 open note</span></div>
-                <pre><span>Show the price per night under each day, and grey out the dates that are full.</span><span class="dim">- Where: BookingBar.tsx:10</span><span class="dim">- Element: &lt;form&gt;</span></pre>
+                <pre><span>Show the price per night under each day, and grey out the dates that are full.</span><span class="dim">- Where: BookingBar.tsx:10</span></pre>
               </div>
-              <p>Claude reads the note with its file and line, through MCP or <code>/brushup-notes</code>.</p>
+              <p>Claude reads the note with its file and line.</p>
             </div>
           </div>
           </div>
@@ -170,7 +169,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="try-title">Try the panel right here.</h2>
-            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. <span class="desk-only">The code on the right is what Brushup would write.</span></p>
+            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. <span class="desk-only">The code below is what Brushup would write.</span></p>
           </div>
 
           <div class="studio">

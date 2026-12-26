@@ -85,7 +85,8 @@ await open();
 await retype(heroLink('See the rooms'), 'Choose your room');
 await page.keyboard.press('Escape');
 await heroLink('Choose your room').click();
-await crop('edit', await heroLink('Choose your room').boundingBox(), [36, 185, 34, 40]);
+await shot('edit-full');
+await crop('edit', await heroLink('Choose your room').boundingBox(), [66, 211, 74, 40]);
 diff('edit');
 await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -114,7 +115,7 @@ await page.locator('textarea').fill('Show the price per night under each day, an
 await page.getByRole('button', { name: 'Save note' }).click();
 await sleep(1200);
 await shot('notes-full');
-await crop('notes', await page.locator('#book form').boundingBox(), [40, -440, 14, 34]);
+await crop('notes', await page.locator('#book form').boundingBox(), [86, -458, 10, 34]);
 console.log(await readFile(path.join(STAGE, '.brushup', 'notes.md'), 'utf8').catch(() => 'no notes.md'));
 
 await browser.close();
