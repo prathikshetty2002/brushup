@@ -141,7 +141,7 @@ if (mini) {
   };
 
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const jsx = (key, s) => `${SPEC[key].button ? '  ' : ''}<${SPEC[key].tag} className="${cls(key, s)}">${s.text}</${SPEC[key].tag}>`;
+  const jsx = (key, s) => `<${SPEC[key].tag} className="${cls(key, s)}">${s.text}</${SPEC[key].tag}>`;
 
   function paint(key) {
     const el = els[key];
@@ -157,21 +157,16 @@ if (mini) {
     if (el.getAttribute('contenteditable') !== 'true' && el.textContent !== s.text) el.textContent = s.text;
   }
 
-  function line(no, text, kind = '', marks = []) {
+  function line(no, text, kind, marks = []) {
     let html = esc(text);
     for (const m of marks) if (m) html = html.replace(esc(m), `<mark>${esc(m)}</mark>`);
-    const sign = kind === 'del' ? '-' : kind === 'add' ? '+' : ' ';
+    const sign = kind === 'del' ? '-' : '+';
     return `<span class="${kind}"><span class="ln">${no}</span>${sign} ${html}</span>`;
   }
 
-  function block(key, s, kind, marks = []) {
-    const rows = [];
-    if (key === 'button') rows.push(line(12, '<div className="mt-8 flex gap-3">', kind));
-    rows.push(line(SPEC[key].line, jsx(key, s), kind, marks));
-    if (key === 'button') rows.push(line(14, '</div>', kind));
-    return rows;
-  }
+  const row = (key, s, kind, marks, no = SPEC[key].line) => line(no, jsx(key, s), kind, marks);
 
+  /* Only the lines that changed, the way a git diff would list them. */
   function renderDiff() {
     const rows = [];
     const stable = stableKeys();
@@ -180,25 +175,22 @@ if (mini) {
     while (i < ORDER.length || j < order.length) {
       const was = ORDER[i];
       const now = order[j];
-      if (was && !stable.has(was)) { rows.push(...block(was, { ...SPEC[was].start, text: SPEC[was].text }, 'del')); i++; continue; }
-      if (now && !stable.has(now)) { rows.push(...block(now, state[now], 'add')); j++; continue; }
+      if (was && !stable.has(was)) { rows.push(row(was, { ...SPEC[was].start, text: SPEC[was].text }, 'del')); i++; continue; }
+      if (now && !stable.has(now)) { rows.push(row(now, state[now], 'add', [], SPEC[ORDER[j]].line)); j++; continue; }
       const key = was;
       const before = { ...SPEC[key].start, text: SPEC[key].text };
-      if (jsx(key, before) === jsx(key, state[key])) rows.push(...block(key, before));
-      else {
+      if (jsx(key, before) !== jsx(key, state[key])) {
         const wasCls = cls(key, before).split(' ');
         const nowCls = cls(key, state[key]).split(' ');
         const textChanged = before.text !== state[key].text;
         rows.push(
-          ...block(key, before, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
-          ...block(key, state[key], 'add', [...nowCls.filter((c) => !wasCls.includes(c)), textChanged ? state[key].text : '']),
+          row(key, before, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
+          row(key, state[key], 'add', [...nowCls.filter((c) => !wasCls.includes(c)), textChanged ? state[key].text : '']),
         );
       }
       i++; j++;
     }
-    diff.innerHTML = rows.join('');
-    const first = diff.querySelector('.del, .add');
-    diff.scrollTop = first ? Math.max(0, first.offsetTop - diff.offsetTop - 14) : 0;
+    diff.innerHTML = rows.join('') || '<span class="dim">Make a change and the code appears here.</span>';
     count.textContent = edits === 0 ? 'No edits yet' : `${edits} ${edits === 1 ? 'edit' : 'edits'} written, 0 prompts`;
   }
 
