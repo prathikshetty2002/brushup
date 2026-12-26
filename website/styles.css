@@ -127,13 +127,7 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
   background: radial-gradient(ellipse 60% 70% at 22% 38%, rgb(240 160 110 / 0.55), rgb(240 160 110 / 0) 70%); }
 .hero { --copy: min(640px, 46vw); --edge: calc(max(var(--gutter), (100% - var(--wrap)) / 2) + var(--copy)); }
 
-.hero h1[data-hero-title] { position: relative; width: fit-content; font-size: clamp(2.8rem, 5.4vw, 5rem); }
-.hero h1[data-hero-title] > span:not(.select-box) { display: block; }
-.select-box { position: absolute; inset: -10px -14px; border: 2px solid var(--night); pointer-events: none; }
-.h { position: absolute; width: 10px; height: 10px; background: var(--paper); border: 2px solid var(--night); }
-.h-tl { left: -6px; top: -6px; } .h-tr { right: -6px; top: -6px; }
-.h-bl { left: -6px; bottom: -6px; } .h-br { right: -6px; bottom: -6px; }
-
+.hero h1 > span { display: block; }
 .hero-inner { position: relative; z-index: 3; height: 100%; display: grid; align-items: start; padding-top: clamp(120px, 17vh, 170px); }
 .hero h1 { color: var(--night); }
 .hero .lede { color: var(--night); font-weight: 500; text-shadow: 0 0 24px rgb(255 214 170 / 0.55); }
@@ -147,14 +141,11 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
 .hero-proof { justify-self: start; font-size: 0.875rem; font-weight: 600; color: var(--night); padding: 6px 12px; border-radius: 999px; background: rgb(251 238 219 / 0.85); }
 .hero-proof b { color: var(--night); }
 
-.hero-title { position: relative; width: fit-content; }
-@media (min-width: 641px) { .hero-title { margin-bottom: 8px; } }
 /* Short laptop screens: the licence line would sit on the camel; the Install section says it too. */
 @media (min-width: 641px) and (max-height: 760px) { .hero-proof { display: none; } }
-/* The one load moment: the hero prints in, dot by dot, then gets selected */
+/* The one load moment: the hero prints in, dot by dot */
 @media (prefers-reduced-motion: no-preference) {
   .hero-img { animation: print-in 1400ms cubic-bezier(0.3, 0.6, 0.2, 1) both; }
-  .select-box { animation: rise 360ms ease-out 1250ms both; }
 }
 @keyframes print-in { from { --dot: 0px; } to { --dot: 8px; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -432,11 +423,10 @@ section { position: relative; }
   body { font-size: 1rem; }
   /* phones: one tall print behind everything; smaller copy sits in the sky above the camel and sun */
   /* phones: the print fills the hero but stays short, so it is zoomed in as little as possible */
-  .select-box { display: none; }
   .hero { height: 660px; container-type: normal; padding: 0; }
   .hero-inner { height: auto; padding-top: 108px; }
   .hero-copy { padding: 0; max-width: none; gap: 22px; }
-  .hero h1, .hero h1[data-hero-title] { font-size: 2.25rem; line-height: 1.12; }
+  .hero h1 { font-size: 2.25rem; line-height: 1.12; }
   .hero .lede { font-size: 0.95rem; line-height: 1.65; }
   .hero-actions { gap: 12px; }
   .hero-actions .btn { min-height: 44px; padding-block: 10px; }
@@ -448,7 +438,6 @@ section { position: relative; }
   .hero-stage::after { background: radial-gradient(ellipse 90% 22% at 35% 17%, rgb(240 160 110 / 0.5), rgb(240 160 110 / 0) 75%); }
   .phone-lede { display: block; font-size: 1.125rem; line-height: 1.6; color: var(--night); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid rgb(29 27 23 / 0.12); }
   .hero .lede { font-weight: 500; text-shadow: none; }
-  .select-box { display: none; }
   .hero-actions .btn, .cmd { flex: 1 1 100%; }
   .cmd { justify-content: space-between; }
   .app-body { background-image: url('/media/print-arch-1080.webp'); }
