@@ -77,16 +77,17 @@ const diff = (name) => {
   console.log(`--- ${name}\n${execFileSync('git', ['diff', '-U0'], { cwd: STAGE, encoding: 'utf8' })}`);
   git('checkout', '--', 'src');
 };
-const heroLink = (text) => page.locator('#top a:visible', { hasText: text });
 
-/* 1. Edit: one button, retyped and selected. A wide window keeps the panel off the crop. */
+/* 1. Edit: a section heading on a plain background, retyped and selected. A wide window keeps the panel off the crop. */
 await page.setViewportSize({ width: 1800, height: 900 });
 await open();
-await retype(heroLink('See the rooms'), 'Choose your room');
+const heading = page.locator('#experiences h2');
+await retype(heading, 'Days in the dunes, dinners on the roof.');
 await page.keyboard.press('Escape');
-await heroLink('Choose your room').click();
+await heading.click();
 await shot('edit-full');
-await crop('edit', await heroLink('Choose your room').boundingBox(), [66, 211, 74, 40]);
+const h = await heading.boundingBox();
+await crop('edit', { ...h, width: 574, height: 254 }, [92, -30, -92, 30]);
 diff('edit');
 await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -102,20 +103,23 @@ await page.locator('.a11ybody .apply').first().click();
 await sleep(1500);
 diff('checks');
 
-/* 3. Notes: a request that needs real code, pinned on the booking bar, and the notes file Claude reads. */
+/* 3. Notes: a request that needs real code, pinned on a room's price, and the notes file Claude reads. */
 await open();
-await page.locator('#book form').scrollIntoViewIfNeeded();
+const body = page.locator('#rooms article').nth(1).locator('> div');
+await body.scrollIntoViewIfNeeded();
 await page.evaluate(() => window.scrollBy(0, 240));
 await sleep(400);
-await page.locator('#book form').click({ position: { x: 6, y: 6 } });
+const price = await body.locator('> div').boundingBox();
+await page.mouse.click(price.x + price.width * 0.55, price.y + price.height / 2);
 await sleep(500);
 await page.keyboard.press('n');
 await sleep(400);
-await page.locator('textarea').fill('Show the price per night under each day, and grey out the dates that are full.');
+await page.locator('textarea').fill('Show the total for the dates picked in the booking bar.');
 await page.getByRole('button', { name: 'Save note' }).click();
 await sleep(1200);
 await shot('notes-full');
-await crop('notes', await page.locator('#book form').boundingBox(), [86, -458, 10, 34]);
+const card = await body.boundingBox();
+await crop('notes', { ...card, height: 177 }, [-10, 16, 10, 16]);
 console.log(await readFile(path.join(STAGE, '.brushup', 'notes.md'), 'utf8').catch(() => 'no notes.md'));
 
 await browser.close();
