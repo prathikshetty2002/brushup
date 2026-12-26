@@ -51,8 +51,8 @@
         <a href="#demo">Demo</a>
         <a href="#features">Features</a>
         <a href="#try">Try it</a>
-        <a href="#faq">Questions</a>
         <a href="#install">Install</a>
+        <a href="#faq">Questions</a>
         <a href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">Guide</a>
         <a href="https://github.com/prathikshetty2002/brushup">GitHub</a>
       </nav>
@@ -305,42 +305,6 @@
         </div>
       </section>
 
-      <section class="faq" id="faq" aria-labelledby="faq-title">
-        <div class="wrap faq-grid">
-          <div class="faq-intro">
-            <h2 id="faq-title">Questions.</h2>
-            <p>Anything else is in <a class="link" href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">the guide</a>.</p>
-            <figure class="faq-art" aria-hidden="true"><img src="/media/print-courtyard-arch.webp" alt="" width="820" height="844" loading="lazy" /></figure>
-          </div>
-          <div class="faq-list">
-            <details open>
-              <summary>Which projects does it work with?</summary>
-              <p>Next.js (App Router and Pages, Turbopack and webpack), Vite with React, and plain HTML files. It understands Tailwind, CSS Modules and component libraries like shadcn/ui. Vue, Svelte and Astro aren't supported yet.</p>
-            </details>
-            <details>
-              <summary>Will it rewrite my code in ways I can't follow?</summary>
-              <p>No. Each edit is a small change at the exact place the element comes from, and it shows up in your normal git diff. When Brushup can't tell which line to change, it refuses and offers to pin a note instead of guessing.</p>
-            </details>
-            <details>
-              <summary>Does it ship to production?</summary>
-              <p>No. The panel only loads in development, next to the dev server you already run.</p>
-            </details>
-            <details>
-              <summary>Does it send my code anywhere?</summary>
-              <p>No. Brushup runs on your machine next to your dev server, and edits are plain text changes to your own files. Apart from installing the package from npm, nothing goes to a server or an AI model.</p>
-            </details>
-            <details>
-              <summary>How does my agent see the notes?</summary>
-              <p>Run <code>npx brushup init --mcp</code> and Claude Code gets Brushup's MCP tools: it can read notes, the selected element and your recent edits. The <code>/brushup-notes</code> command works through every open note.</p>
-            </details>
-            <details>
-              <summary>Can my team share notes?</summary>
-              <p>Yes. Run <code>npx brushup init --share-notes</code> and each note is saved as its own file in git, so teammates see them on their own canvas and merges stay clean.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
       <section class="install" id="install" aria-labelledby="install-title">
         <img class="install-art" src="/media/print-camel-fort.webp" srcset="/media/print-camel-fort-1080.webp 1080w, /media/print-camel-fort.webp 1672w" sizes="(max-width: 640px) 540px, 100vw" alt="" width="1672" height="941" loading="lazy" />
         <div class="wrap install-grid">
@@ -381,6 +345,42 @@
                 <a class="link" href="https://github.com/prathikshetty2002/brushup/tree/main/examples/haveli">Try the example first</a>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+          <div class="faq-intro">
+            <h2 id="faq-title">Questions.</h2>
+            <p>Anything else is in <a class="link" href="https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md">the guide</a>.</p>
+            <figure class="faq-art" aria-hidden="true"><img src="/media/print-courtyard-arch.webp" alt="" width="820" height="844" loading="lazy" /></figure>
+          </div>
+          <div class="faq-list">
+            <details open>
+              <summary>Which projects does it work with?</summary>
+              <p>Next.js (App Router and Pages, Turbopack and webpack), Vite with React, and plain HTML files. It understands Tailwind, CSS Modules and component libraries like shadcn/ui. Vue, Svelte and Astro aren't supported yet.</p>
+            </details>
+            <details>
+              <summary>Will it rewrite my code in ways I can't follow?</summary>
+              <p>No. Each edit is a small change at the exact place the element comes from, and it shows up in your normal git diff. When Brushup can't tell which line to change, it refuses and offers to pin a note instead of guessing.</p>
+            </details>
+            <details>
+              <summary>Does it ship to production?</summary>
+              <p>No. The panel only loads in development, next to the dev server you already run.</p>
+            </details>
+            <details>
+              <summary>Does it send my code anywhere?</summary>
+              <p>No. Brushup runs on your machine next to your dev server, and edits are plain text changes to your own files. Apart from installing the package from npm, nothing goes to a server or an AI model.</p>
+            </details>
+            <details>
+              <summary>How does my agent see the notes?</summary>
+              <p>Run <code>npx brushup init --mcp</code> and Claude Code gets Brushup's MCP tools: it can read notes, the selected element and your recent edits. The <code>/brushup-notes</code> command works through every open note.</p>
+            </details>
+            <details>
+              <summary>Can my team share notes?</summary>
+              <p>Yes. Run <code>npx brushup init --share-notes</code> and each note is saved as its own file in git, so teammates see them on their own canvas and merges stay clean.</p>
+            </details>
           </div>
         </div>
       </section>
