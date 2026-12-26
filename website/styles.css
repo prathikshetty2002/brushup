@@ -354,13 +354,11 @@ section { position: relative; }
   .install-card { width: min(480px, 100%); margin-left: auto; padding: 8px; border-radius: 24px; background: #fffaf2; box-shadow: var(--lift); }
   .install-card .install-copy { gap: 12px; padding: 24px 20px 22px; }
   .install-card .install-copy h2 { font-size: 2.25rem; }
-  .install-card .install-copy p { font-size: 1rem; line-height: 1.55; color: var(--text-soft); }
-  .install-card .install-copy .install-meta { font-size: 0.875rem; color: var(--ink-deep); }
+  .install-card .install-copy p { font-size: 0.9375rem; line-height: 1.5; color: var(--text-soft); max-width: none; }
   .install-card .setup { padding: 0; box-shadow: none; background: none; }
 }
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: var(--night); font-size: 1.125rem; max-width: 30rem; }
-.install-copy .install-meta { font-size: 0.9375rem; color: var(--ink-deep); }
 .setup { border-radius: var(--r-l); background: #fffaf2; color: var(--night); box-shadow: var(--lift); padding: 8px; }
 .setup-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sand); }
 .setup-tabs button {
@@ -372,7 +370,7 @@ section { position: relative; }
 .setup-tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
 .setup-panel { padding: 18px 16px 14px; display: grid; gap: 14px; }
 .setup-panel[hidden] { display: none; }
-.setup-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: step; font-size: 0.9375rem; }
+.setup-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: step; font-size: 1rem; }
 .setup-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; row-gap: 8px; align-items: start; color: var(--night); }
 .setup-steps li::before {
   content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
@@ -382,7 +380,7 @@ section { position: relative; }
 .setup-steps code { justify-self: start; padding: 8px 12px; border-radius: 8px; background: var(--sand); color: var(--night); font-size: 0.875rem; }
 .setup-lead { color: var(--text-soft); }
 .prompt {
-  max-height: 200px; overflow: auto; padding: 16px; border-radius: 10px;
+  max-height: 168px; overflow: auto; padding: 16px; border-radius: 10px;
   background: var(--sand); color: var(--night); font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap;
 }
 .setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 16px; border-top: 1px solid var(--sand-2); color: var(--ink); }

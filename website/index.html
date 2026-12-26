@@ -297,8 +297,7 @@
           <div class="install-card">
           <div class="install-copy">
             <h2 id="install-title">Install it your way.</h2>
-            <p>Run one command yourself, or hand Claude a prompt that sets Brushup up and fixes what it finds. Works with Next.js, Vite with React, and plain HTML.</p>
-            <p class="install-meta">Node.js 20.9 or newer. Free and MIT licensed.</p>
+            <p>For Next.js, Vite + React and plain HTML. Free.</p>
           </div>
           <div class="setup">
             <div class="setup-tabs" role="tablist" aria-label="How to install">
@@ -307,9 +306,9 @@
             </div>
             <div class="setup-panel" role="tabpanel" id="panel-self" aria-labelledby="tab-self">
               <ol class="setup-steps">
-                <li><span>Run this in your project. It installs Brushup, wires your dev server and connects Claude Code.</span><code>npx brushup init --mcp</code></li>
-                <li><span>Start your app the way you always do.</span><code>npm run dev</code></li>
-                <li><span>Open it in the browser. The Brushup panel is on the page, in development only.</span></li>
+                <li><span>Run this in your project.</span><code>npx brushup init --mcp</code></li>
+                <li><span>Start your app.</span><code>npm run dev</code></li>
+                <li><span>Open it. The panel is on the page.</span></li>
               </ol>
               <div class="setup-foot">
                 <button class="btn btn-ink" type="button" data-copy="npx brushup init --mcp" data-copied="Setup command copied">Copy setup command</button>
@@ -317,7 +316,7 @@
               </div>
             </div>
             <div class="setup-panel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" hidden>
-              <p class="setup-lead">Copy this prompt into Claude Code. It installs Brushup, checks it works, then fixes what Brushup finds.</p>
+              <p class="setup-lead">Paste this into Claude Code. It does the rest.</p>
 <pre class="prompt" id="agent-prompt">Set up Brushup in this project, then use it to clean up the UI.
 
 1. Check the project is Next.js, Vite with React, or plain HTML, and that Node.js is 20.9 or newer. If it isn't, stop and tell me why.
