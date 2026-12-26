@@ -434,15 +434,15 @@ for (const t of ptabs) {
   });
 }
 
-// A real number under the hero: last month's npm downloads, shown only if the request works.
+// Under the hero: last month's npm downloads once they are worth showing, else the line already in the page.
+const ENOUGH_DOWNLOADS = 2000;
 const proof = document.querySelector('[data-npm]');
 if (proof) {
   fetch('https://api.npmjs.org/downloads/point/last-month/brushup')
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      if (!d || !d.downloads) return;
+      if (!d || !(d.downloads >= ENOUGH_DOWNLOADS)) return;
       proof.innerHTML = `<b>${d.downloads.toLocaleString('en')}</b> downloads on npm in the last month`;
-      proof.hidden = false;
     })
     .catch(() => {});
 }

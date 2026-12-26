@@ -55,7 +55,7 @@ p, li, h3, h4 { text-wrap: pretty; }
 h1 { font-size: clamp(2.6rem, 4.9vw, 4.5rem); line-height: 1; }
 h1 span, h2 span { display: inline-block; }
 .hero h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; line-height: 1.02; font-size: clamp(2.8rem, 5.4vw, 5rem); }
-h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); line-height: 1.04; }
+h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; font-size: clamp(2.125rem, 4vw, 3.4rem); line-height: 1.06; }
 h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
 
 /* Buttons and links */
@@ -145,6 +145,10 @@ a.link:not(p a), button.link { display: inline-block; padding: 12px 0; backgroun
 .hero-copy { display: grid; gap: 22px; max-width: var(--copy); }
 .lede { font-size: clamp(1.125rem, 1.5vw, 1.25rem); line-height: 1.55; color: rgb(251 238 219 / 0.88); max-width: 30rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.cmd { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 4px 4px 20px; border-radius: 999px; background: var(--night); color: var(--paper); }
+.cmd code { font-size: 0.9375rem; }
+.cmd button { min-width: 76px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--paper); color: var(--night); font: 600 0.875rem/1 var(--sans); cursor: pointer; }
+.cmd button:hover { background: #fff; }
 .hero-proof { justify-self: start; font-size: 0.875rem; font-weight: 600; color: var(--night); padding: 6px 12px; border-radius: 999px; background: rgb(251 238 219 / 0.85); }
 .hero-proof b { color: var(--night); }
 
@@ -218,7 +222,7 @@ section { position: relative; }
 .features { position: relative; padding: clamp(72px, 9vw, 120px) 0; background: var(--paper); color: var(--night); }
 .features-grid { position: relative; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
 .features-copy { display: grid; gap: 20px; }
-.features-copy h2 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); }
+.features-copy h2 { font-size: clamp(2.125rem, 2.7vw, 2.4rem); }
 .features-copy > p { font-size: 1.125rem; color: var(--text-soft); max-width: 30rem; }
 .feature-stage { position: relative; border-radius: var(--r-l); overflow: hidden; padding: clamp(20px, 4vw, 48px); background: var(--ink); }
 .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
@@ -253,7 +257,7 @@ section { position: relative; }
 .app-body {
   flex: 1; position: relative; display: grid; align-items: start; justify-items: start; min-height: 480px;
   padding: clamp(24px, 4vw, 40px); overflow: hidden;
-  background: url('/media/print-arch.webp') 40% 70% / cover;
+  background: image-set(url('/media/print-arch-1080.webp') 1x, url('/media/print-arch.webp') 2x) 40% 70% / cover;
 }
 .mini-hero { position: relative; display: grid; gap: 14px; justify-items: start; max-width: 24rem; padding: 22px 24px 24px; border-radius: 14px; background: rgb(251 238 219 / 0.94); box-shadow: 0 14px 40px -18px rgb(42 18 8 / 0.6); }
 .mini-hero [data-el] { position: relative; cursor: pointer; border-radius: 3px; outline: 1.5px dashed transparent; outline-offset: 5px; transition: outline-color 120ms ease, font-size 200ms ease, color 200ms ease, background-color 200ms ease, padding 200ms ease; }
@@ -327,10 +331,7 @@ section { position: relative; }
 
 /* FAQ: an arched window onto the courtyard, questions as cards */
 /* How it compares */
-.compare { position: relative; overflow: hidden; isolation: isolate; padding: var(--section) 0; background: var(--sand-2); }
-/* the courtyard's sky, clouds and arch edge (the Questions arch shows its dome), faint, so the table sits on a printed page */
-.compare::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.3;
-  background: url('/media/print-courtyard-arch.webp') 100% 20% / cover no-repeat; }
+.compare { padding: var(--section) 0; background: var(--sand-2); }
 .compare .section-head { margin-bottom: 40px; }
 .compare-scroll { overflow-x: auto; border-radius: 20px; background: var(--paper); box-shadow: 0 18px 40px -28px rgb(42 18 8 / 0.5); }
 .compare-scroll:focus-visible { outline: 2px solid var(--night); outline-offset: 3px; }
@@ -345,8 +346,6 @@ section { position: relative; }
 .compare-table .yes { color: var(--ink); }
 .compare-table .no { color: var(--night); }
 .compare-note { margin-top: 20px; color: var(--text-soft); }
-/* text that sits on the print: darker, a touch heavier, with a soft sand halo */
-.compare .section-head h2, .compare .section-head p, .compare-note, .compare-swipe { text-shadow: 0 0 14px var(--sand-2), 0 0 4px var(--sand-2); }
 .compare .section-head p, .compare-note { color: var(--night); font-weight: 500; }
 .compare-swipe { display: none; margin: -24px 0 12px; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
 
@@ -377,13 +376,13 @@ section { position: relative; }
 .faq details p { padding: 0 22px 20px; color: var(--text-soft); max-width: 42rem; }
 
 /* Install: do it yourself, or hand your agent a prompt */
-.install { position: relative; overflow: hidden; display: grid; align-items: center; min-height: min(56.25vw, 900px); padding: clamp(48px, 6vw, 80px) 0; background: #f3d2b4; color: var(--night); }
-.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+.install { position: relative; overflow: hidden; display: grid; align-items: start; min-height: min(60vw, 960px); padding: var(--section) 0; background: var(--sand); color: var(--night); }
+.install-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%;
+  /* the copy sits on plain sand; the print rises below it */
+  -webkit-mask: linear-gradient(transparent 38%, #000 62%); mask: linear-gradient(transparent 38%, #000 62%); }
 .install-copy h2 { color: var(--night); }
-.install-copy p { font-weight: 500; text-shadow: 0 0 22px rgb(255 214 170 / 0.6); }
 .install-grid { position: relative; }
 .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 80px); align-items: start; }
-.install-copy { padding-left: clamp(0px, 7vw, 110px); }
 .install-copy { display: grid; gap: 20px; }
 .install-copy p { color: var(--night); font-size: 1.125rem; max-width: 30rem; }
 .install-copy .install-meta { font-size: 0.9375rem; color: var(--ink-deep); }
@@ -421,7 +420,7 @@ section { position: relative; }
 .footer-brand p { color: var(--text-soft); }
 .footer-links { display: flex; gap: clamp(32px, 6vw, 88px); flex-wrap: wrap; }
 .footer-links div { display: grid; gap: 4px; align-content: start; }
-.footer-links h2 { font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-bottom: 6px; }
+.footer-links h2 { font-family: var(--sans); font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-bottom: 6px; }
 .footer-links a { color: var(--night); text-decoration: none; padding: 6px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .footer-art { position: relative; height: clamp(180px, 26vw, 340px); overflow: hidden; }
@@ -474,7 +473,9 @@ section { position: relative; }
   .phone-lede { display: block; font-size: 1.125rem; line-height: 1.6; color: var(--night); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid rgb(29 27 23 / 0.12); }
   .hero .lede { font-weight: 500; text-shadow: none; }
   .select-box { display: none; }
-  .hero-actions .btn { flex: 1 1 100%; }
+  .hero-actions .btn, .cmd { flex: 1 1 100%; }
+  .cmd { justify-content: space-between; }
+  .app-body { background-image: url('/media/print-arch-1080.webp'); }
   .nav-gh { display: none; }
   .nav-install { display: none; }
   .nav-toggle { margin-left: auto; }
@@ -484,11 +485,6 @@ section { position: relative; }
   .install { padding-top: 80px; padding-bottom: 430px; background: #eec29b; }
   .install-art { top: auto; bottom: 0; height: 640px; object-position: 26% 100%; }
   .install-art { -webkit-mask: linear-gradient(transparent, #000 30%); mask: linear-gradient(transparent, #000 30%); }
-  /* the top of the same print, faint, behind the heading so the section reads as one picture */
-  .install::before { content: ''; position: absolute; inset: 0 0 auto; height: 380px; pointer-events: none; opacity: 0.4;
-    background: url('/media/print-camel-fort.webp') 0 0 / auto 640px no-repeat;
-    -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
-  .install-copy { padding-left: 0; }
   .install { min-height: 0; }
   .fcard-tabs { width: 100%; }
   .fcard-tabs button { flex: 1; padding: 0 8px; }
@@ -498,22 +494,18 @@ section { position: relative; }
   /* phones: the code output boxes and the arch only add noise */
   .outputs, .faq-art, .desk-only { display: none; }
   .compare-swipe { display: block; }
-  .compare::before { background-size: cover; background-position: 100% 20%; opacity: 0.26; }
   .compare-table { min-width: 640px; font-size: 0.875rem; }
   .compare-table th, .compare-table td { padding: 14px; }
   /* phones: calmer rhythm, plain backgrounds behind text, shorter prints */
   :root { --section: 72px; --gutter: 20px; }
   .demo { padding-top: 48px; }
   .phone-lede { margin-bottom: 48px; }
-  .compare::before { opacity: 0; }
   .compare { background: var(--sand); }
   .compare-scroll { border-radius: 16px; box-shadow: 0 0 0 1px rgb(42 18 8 / 0.08); }
   .compare-table { min-width: 560px; }
   .compare-table thead th { white-space: nowrap; }
-  .install::before { display: none; }
   .install { padding-bottom: 300px; background: var(--sand); }
   .install-art { height: 420px; -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
-  .install-copy p { text-shadow: none; }
   .footer-art { height: 150px; }
   .compare-table tbody th, .compare-table thead td { position: sticky; left: 0; z-index: 1; background: var(--paper); width: 132px; min-width: 132px; box-shadow: 1px 0 0 rgb(42 18 8 / 0.08); }
 }
