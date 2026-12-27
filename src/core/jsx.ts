@@ -10,7 +10,7 @@ export const USE_ATTR = 'data-brushup-use';
 export const SV_ATTR = 'data-brushup-sv';
 export const UV_ATTR = 'data-brushup-uv';
 
-const fnv = (text: string) => {
+export const fnv = (text: string) => {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(36);

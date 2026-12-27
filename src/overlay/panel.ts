@@ -1,5 +1,6 @@
 import { RULES } from './a11y';
 import { DESIGN_RULES } from './design';
+import type { ComponentVariants } from '../core/variants';
 import { markDiff } from './diff-marks';
 import { MEASURED, roundTokens, SIMPLE_TOKENS, TOKENS } from '../core/savings';
 import { SPACING_STEPS, TEXT_SIZES } from './scale';
@@ -103,6 +104,8 @@ export interface PanelHooks {
   /** The Image section's Source or Alt field was changed. `explicit` writes an empty alt even when there is none yet (a decorative image). */
   onImageAttr(name: 'src' | 'alt', value: string, explicit?: boolean): void;
   onImageUpload(file: File): void;
+  /** One of the selected component's own looks was picked (`variant`, `outline`). */
+  onComponentProp?(name: string, value: string): void;
   /** The Layers tab was opened: build the tree and call `setLayers`. */
   onLayersRefresh(): void;
   onLayerSelect(key: string, add: boolean): void;
@@ -288,6 +291,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .a11ygrouphead .rule { margin: 0; } .a11ygrouphead .gcount { margin-left: auto; color: var(--faint); font: 600 11px var(--mono); }
 .a11yitem .rule { display: inline-block; margin-bottom: 4px; padding: 1px 6px; border-radius: 2px; background: var(--raise); color: var(--muted); font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .a11yitem b { display: block; color: var(--text); font-weight: 600; font-size: 12px; line-height: 1.4; } .a11yitem p { margin: 3px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.compsec { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); } .compsec h3 { margin: 0; font: italic 600 13px var(--serif); color: var(--muted); } .compsec .chip:disabled { opacity: .55; cursor: not-allowed; } .compsec .compwhy { margin: 4px 0 0; color: var(--faint); font-size: 10.5px; overflow-wrap: anywhere; }
 .imgsec { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); } .imgsec h3 { margin: 0 0 6px; font: italic 600 13px var(--serif); color: var(--muted); }
 .imgf { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 11.5px; } .imgf input { width: 100%; height: 26px; padding: 0 8px; border: 1px solid var(--fieldline); border-radius: 3px; background: var(--field); color: var(--text); font: 11.5px var(--mono); } .imgf input:disabled { opacity: .5; }
 .imgrow { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 70px; } .imgrow button { white-space: nowrap; padding: 3px 9px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 11px; } .imgrow button:hover { color: var(--text); } .imgnote { color: var(--faint); font-size: 10.5px; }
@@ -462,6 +466,7 @@ export function createPanel(hooks: PanelHooks) {
         </div>
         <div data-pane="style" role="tabpanel" id="brushup-pane-style" aria-labelledby="brushup-tab-style">
           <div class="info">Click an element to select it.</div>
+          <div class="compsec" hidden></div>
           <div class="imgsec" hidden>
             <h3>Image</h3>
             <label class="imgf"><span>Source</span><input type="text" data-img="src" placeholder="/photo.png or https://…" autocomplete="off" spellcheck="false" /></label>
@@ -1100,6 +1105,9 @@ export function createPanel(hooks: PanelHooks) {
     window.setTimeout(place, 0);
   };
 
+  /* ----- a component's own looks ----- */
+  const compSec = $<HTMLElement>('.compsec');
+
   /* ----- image section ----- */
   const imgSec = $<HTMLElement>('.imgsec');
   const imgSrc = $<HTMLInputElement>('[data-img=src]');
@@ -1713,6 +1721,7 @@ export function createPanel(hooks: PanelHooks) {
       root.querySelectorAll<HTMLButtonElement>('[data-act=duplicate], [data-act=delete], [data-act=move-up], [data-act=move-down], [data-act=wrap]').forEach((b) => (b.disabled = !el));
       addBtn.textContent = el ? `+ Add a note on ${noteTarget || 'this element'}` : 'Select an element to add a note';
       if (!el) {
+        compSec.hidden = true;
         info.textContent = 'Click an element to select it.';
         info.classList.add('idle');
         selTag.textContent = '';
@@ -1795,6 +1804,39 @@ export function createPanel(hooks: PanelHooks) {
       field('label').value = existing?.label ?? '';
       field('text').value = existing?.text ?? '';
       field('text').focus();
+    },
+    /** The looks the selected component offers, one row per prop; null hides the section. */
+    setLooks(found: ComponentVariants | null) {
+      compSec.textContent = '';
+      compSec.hidden = !found;
+      if (!found) return;
+      const h = document.createElement('h3');
+      h.textContent = found.component;
+      compSec.append(h);
+      for (const g of found.groups) {
+        const row = document.createElement('div');
+        row.className = 'chips';
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', `${found.component} ${g.name}`);
+        const lbl = document.createElement('span');
+        lbl.className = 'chiplbl';
+        lbl.textContent = g.name;
+        row.append(lbl);
+        for (const value of g.options) {
+          const on = g.value === value;
+          const b = chip(g.toggle ? (value === 'true' ? 'on' : 'off') : value, on && g.isDefault ? `${value}: the component's default` : g.toggle ? `Turn ${g.name} ${value === 'true' ? 'on' : 'off'}` : `${g.name}="${value}"`, () => on || hooks.onComponentProp?.(g.name, value));
+          b.setAttribute('aria-pressed', String(on));
+          b.disabled = !!g.why;
+          row.append(b);
+        }
+        compSec.append(row);
+        if (g.why) {
+          const why = document.createElement('p');
+          why.className = 'compwhy';
+          why.textContent = g.why;
+          compSec.append(why);
+        }
+      }
     },
     /** Show the Style tab and put the cursor in the selected image's alt (or source) field. */
     focusImageField(which: 'alt' | 'src') {

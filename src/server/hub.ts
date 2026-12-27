@@ -6,7 +6,7 @@ import { collectChanges } from './changes';
 import { readSavings } from './savings';
 import type { IgnoredStore } from './ignored';
 import { TextNotHere } from '../core/jsx-patch';
-import type { EditOutcome, FileSession, Selection } from './file-session';
+import type { EditOutcome, ElementRef, FileSession, Selection } from './file-session';
 import type { NotesStore } from './notes';
 
 type ClientMessage =
@@ -14,6 +14,7 @@ type ClientMessage =
   | { type: 'edits'; n: number; edits: Edit[]; hash: string }
   | { type: 'undo' | 'redo'; n: number }
   | { type: 'changes'; n: number }
+  | { type: 'variants'; n: number; at: ElementRef }
   | { type: 'upload'; n: number; name: string; data: string }
   | { type: 'ignore-add'; n: number; item: unknown }
   | { type: 'ignore-remove'; n: number; key: string }
@@ -115,6 +116,11 @@ export function createHub(session: FileSession, notes?: NotesStore, ignored?: Ig
     if (msg.type === 'changes') {
       if (info?.role !== 'canvas') return;
       return void send(ws, { type: 'result', n: msg.n, ok: true, changes: await collectChanges(session.root), savings: await readSavings(session.root, sessionStart) });
+    }
+    if (msg.type === 'variants') {
+      if (info?.role !== 'canvas') return;
+      // Asked on every selection, so an element that can't be read just has no choices to show.
+      return void send(ws, { type: 'result', n: msg.n, ok: true, variants: await session.variants(msg.at).catch(() => null) });
     }
     if (msg.type === 'select') return void session.setSelection(msg.selection).catch(() => {});
     if (msg.type === 'note-save' || msg.type === 'note-delete') {

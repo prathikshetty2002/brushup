@@ -25,7 +25,7 @@ export const VISUAL_TOKENS = SIMPLE_TOKENS + TOKENS.screenshot;
 /** Edits to the same element this close together are one tweak (a nudge held down, a drag then a fix), not many prompts. */
 export const SAME_TWEAK_MS = 30_000;
 
-const VISUAL_KINDS = new Set(['style', 'moveUp', 'moveDown', 'wrap']);
+const VISUAL_KINDS = new Set(['style', 'moveUp', 'moveDown', 'wrap', 'prop']);
 
 export interface LogEntry {
   at?: string;

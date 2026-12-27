@@ -74,8 +74,8 @@ jobs:
         # attempt is reported as a warning on the run, not hidden.
         run: node scripts/with-retry.mjs 3 4 -- node scripts/e2e-browser.mjs ${{ matrix.browser }}
 
-  # Dev-server mode is where operating systems differ most (paths, the build loaders, the file watcher): build a real
-  # Vite and a real Next.js app from the packed package, edit in a browser, and check the source file.
+  # Dev-server mode is where operating systems differ most (paths, the build loaders, the file watcher): build real
+  # React, Vue, Svelte, SvelteKit and Next.js apps from the packed package, edit in a browser, and check the source file.
   dev-servers:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
@@ -85,6 +85,11 @@ jobs:
         include:
           - { os: ubuntu-latest, framework: vite, browser: chromium }
           - { os: ubuntu-latest, framework: next, browser: chromium }
+          - { os: ubuntu-latest, framework: vue, browser: chromium }
+          - { os: ubuntu-latest, framework: svelte, browser: chromium }
+          - { os: ubuntu-latest, framework: sveltekit, browser: chromium }
+          - { os: windows-latest, framework: vue, browser: chromium }
+          - { os: windows-latest, framework: sveltekit, browser: chromium }
           - { os: windows-latest, framework: vite, browser: chromium }
           - { os: windows-latest, framework: next, browser: chromium }
           - { os: windows-latest, framework: vite, browser: firefox }

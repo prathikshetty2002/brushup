@@ -183,6 +183,7 @@ function applyStructure(files: Files, entry: string, edit: StructureEdit): Files
 export function applyEdit(files: Files, entry: string, edit: Edit): Files {
   if (edit.kind === 'text') return applyText(files, entry, edit);
   if (edit.kind === 'attr') return applyAttr(files, entry, edit);
+  if (edit.kind === 'prop') throw new EditError('A plain HTML page has no components to choose a look for');
   if (edit.kind !== 'style') return applyStructure(files, entry, edit);
   let out = files;
   for (const [prop, value] of Object.entries(edit.props)) {

@@ -2,6 +2,7 @@ import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { EditError, type Edit, type Target } from '../core/edit-types';
+import type { ComponentVariants } from '../core/variants';
 import type { Files } from '../core/patch';
 import { saveImage } from './assets';
 import { dirtyFiles } from './changes';
@@ -22,6 +23,9 @@ export interface Selection {
   id: string;
   tag: string;
 }
+
+/** An element on the canvas, with what is needed to find it if the file has changed. */
+export type ElementRef = Pick<Edit, 'id' | 'tag' | 'ident' | 'ver'>;
 
 interface Snapshot {
   /** path -> contents before / after the edit */
@@ -46,6 +50,11 @@ export abstract class FileSession {
   /** What the canvas should know about how styles are written here, so it can offer the pickers that apply. */
   styleInfo(): { tailwind: boolean; scale?: 'v3' | 'v4' } {
     return { tailwind: false };
+  }
+
+  /** The looks the selected component offers (its `variant`, `size`…), when the mode has components. */
+  async variants(_at: ElementRef): Promise<ComponentVariants | null> {
+    return null;
   }
 
   protected abstract loadFor(edit: Edit): Promise<Files>;

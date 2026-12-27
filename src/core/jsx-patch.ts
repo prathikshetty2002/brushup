@@ -1,11 +1,12 @@
 import type * as t from '@babel/types';
 import path from 'node:path';
 import { checkAttr } from './attr';
-import { EditError, StaleElement, type AttrEdit, type Edit, type Ident, type StructureEdit, type Target, type TextEdit } from './edit-types';
+import { EditError, type AttrEdit, type Edit, type Ident, type PropEdit, type StructureEdit, type Target, type TextEdit } from './edit-types';
+import { classSet, collapse, pickElement, type Address, type Candidate } from './locate';
 import { duplicateSpan, removeSpan, swapSpans, wrapSpan } from './structure';
 import type { Files } from './patch';
 import { readRules, splice } from './css-patch';
-import { afterName, findElement, fingerprint, jsxName, parseSource, parseSrc, parseVer, walk } from './jsx';
+import { afterName, fingerprint, jsxName, parseSource, parseSrc, walk } from './jsx';
 import { matches, parseSelector, specificity } from './selector';
 import type { SourceElement } from './html-map';
 import { conflictingClasses, stripClasses, tailwindClasses, variantConflicts, isVariant, type ClassHints, type Scale } from './tailwind';
@@ -20,8 +21,6 @@ export interface JsxOptions {
 const UNITLESS = new Set(['line-height', 'font-weight', 'opacity', 'z-index', 'flex', 'flex-grow', 'flex-shrink', 'order', 'zoom', 'tab-size', 'column-count']);
 const camel = (prop: string) => prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
-const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
-const classSet = (s: string) => [...new Set(s.split(/\s+/).filter(Boolean))].sort().join(' ');
 
 /** The element's text when it is a single literal run (or empty), null when it comes from expressions or children. */
 function literalText(el: t.JSXElement): string | null {
@@ -55,13 +54,8 @@ function fit(code: string, el: t.JSXElement, hosted: boolean, ident: Ident): num
   return agree;
 }
 
-/**
- * The element an edit means. The reference is a line:col, which goes stale the moment the file is edited
- * (by the agent, or by an earlier edit of ours before HMR re-renders). If nothing of that kind is at the
- * position any more, or the thing there is plainly a different element, look for the one element in the
- * file that still fits what the canvas saw; if that isn't unique, ask the user to retry rather than guess.
- */
-function located(code: string, file: string, edit: Edit): { el: t.JSXElement; line: number; col: number } {
+/** The JSX element an edit means (see `pickElement` for how a reference that went stale is handled). */
+export function located(code: string, file: string, edit: Address): { el: t.JSXElement; line: number; col: number } {
   const loc = parseSrc(edit.id);
   if (!loc) throw new EditError(`Bad element reference ${edit.id}`);
   let ast: t.File;
@@ -70,47 +64,16 @@ function located(code: string, file: string, edit: Edit): { el: t.JSXElement; li
   } catch (err) {
     throw new EditError(`Could not parse ${file}: ${(err as Error).message}`);
   }
-  // A component usage reference carries the component's name; a host element is checked against the DOM tag.
-  const named = (el: t.JSXElement) => {
-    const name = el.openingElement.name;
-    return loc.name ? jsxName(code, name) === loc.name : name.type === 'JSXIdentifier' && name.name.toLowerCase() === edit.tag.toLowerCase();
-  };
-  // Comes off the wire: keep only well-formed strings.
-  const raw = edit.ident;
-  const ident: Ident | undefined = raw && typeof raw === 'object' ? { cls: typeof raw.cls === 'string' ? raw.cls : undefined, text: typeof raw.text === 'string' ? raw.text : undefined } : undefined;
-  const hosted = !loc.name;
-  const exact = findElement(ast, loc.line, loc.col);
-  const exactOk = !!exact && named(exact);
-
-  // The file changed under the page by someone other than us, so line:col can't be trusted at all. The tag carries
-  // a fingerprint of the element's own source: find that, or refuse rather than guess.
-  const ver = parseVer(edit.ver);
-  if (ver && edit.stale === 'external') {
-    const twins: t.JSXElement[] = [];
-    walk(ast, (n) => {
-      if (n.type === 'JSXElement' && named(n) && fingerprint(code, n) === ver.fp) twins.push(n);
-    });
-    // Identical twins keep their order unless one was added or removed; then only what the canvas saw can break the tie.
-    const strong = ident ? twins.filter((el) => fit(code, el, hosted, ident) >= 1) : [];
-    const found = twins.length === 1 ? twins[0] : twins.length === ver.total ? twins[ver.occ] : strong.length === 1 ? strong[0] : null;
-    const at = found?.openingElement.loc?.start;
-    if (!found || !at) {
-      throw new StaleElement(`<${loc.name ?? edit.tag}> changed in the source since the page was rendered, so Brushup can't be sure which element you meant. It will refresh; try again.`);
-    }
-    return { el: found, line: at.line, col: at.column };
-  }
-  if (exactOk && (!ident || fit(code, exact, hosted, ident) >= 0)) return { el: exact, line: loc.line, col: loc.col };
-
-  const same: t.JSXElement[] = [];
+  const same: Candidate<t.JSXElement>[] = [];
   walk(ast, (n) => {
-    if (n.type === 'JSXElement' && named(n)) same.push(n);
+    if (n.type !== 'JSXElement') return;
+    // A component usage reference carries the component's name; a host element is checked against the DOM tag.
+    const name = n.openingElement.name;
+    const named = loc.name ? jsxName(code, name) === loc.name : name.type === 'JSXIdentifier' && name.name.toLowerCase() === edit.tag.toLowerCase();
+    const start = n.openingElement.loc?.start;
+    if (named && start) same.push({ el: n, line: start.line, col: start.column, fingerprint: () => fingerprint(code, n), fit: (ident) => fit(code, n, !loc.name, ident) });
   });
-  const scored = ident ? same.map((el) => ({ el, score: fit(code, el, hosted, ident) })) : [];
-  const strong = scored.filter((c) => c.score >= 1);
-  const pick = strong.length === 1 ? strong[0].el : exactOk ? exact : null;
-  const at = pick?.openingElement.loc?.start;
-  if (!pick || !at) throw new EditError(`<${loc.name ?? edit.tag}> is no longer at ${edit.id}. The file changed; try again.`);
-  return { el: pick, line: at.line, col: at.column };
+  return pickElement(same, edit);
 }
 
 /** The element's text isn't a plain literal here (it comes from an expression, props or nested elements). */
@@ -276,12 +239,18 @@ function attrQuote(ast: t.File, el: t.JSXElement, code: string): string {
   return any ?? '"';
 }
 
-function patchAttr(code: string, file: string, edit: AttrEdit): string {
-  checkAttr(edit);
+/** Write a string attribute. The caller has checked that the name and value are ones it may set. */
+function patchAttr(code: string, file: string, edit: AttrEdit | PropEdit): string {
   const { el } = located(code, file, edit);
   const label = parseSrc(edit.id)?.name ?? edit.tag;
   const q = attrQuote(parseSource(code, file), el, code);
   const attr = attrNamed(el, edit.name);
+  if (edit.kind === 'prop' && edit.toggle) {
+    const start = attr ? attr.start! : afterName(el.openingElement);
+    const end = attr ? attr.end! : start;
+    if (edit.value === 'false' && edit.toggle.offByDefault) return attr ? code.slice(0, start).trimEnd() + code.slice(end) : code; // off is what it is without it
+    return `${code.slice(0, start)}${attr ? '' : ' '}${edit.name}${edit.value === 'true' ? '' : '={false}'}${code.slice(end)}`;
+  }
   if (!attr) {
     const at = afterName(el.openingElement);
     return `${code.slice(0, at)} ${edit.name}=${attrValue(code, edit.value, q)}${code.slice(at)}`;
@@ -353,7 +322,7 @@ function neighbour(ast: t.File, el: t.JSXElement, dir: -1 | 1): t.JSXElement | s
 }
 
 /** The `file:line:col` reference (with the component name, when the edit was addressed to a usage) of an offset in the new source. */
-function refAt(code: string, offset: number, like: string): string {
+export function refAt(code: string, offset: number, like: string): string {
   const head = code.slice(0, offset).split('\n');
   const was = parseSrc(like);
   return `${was?.file ?? ''}:${head.length}:${head[head.length - 1].length}${was?.name ? `#${was.name}` : ''}`;
@@ -413,12 +382,17 @@ function patchInline(code: string, file: string, edit: Edit, prop: string, value
 /** Token names sent from the page, as plain lowercase words: anything else is dropped before it can reach a class name. */
 const names = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((n): n is string => typeof n === 'string' && /^[a-z0-9-]{1,40}$/.test(n)).slice(0, 200) : undefined);
 
+/** What the page said about its theme, in the form the class writer takes. */
+export function classHints(edit: Edit, scale?: Scale): ClassHints {
+  const sent = edit.kind === 'style' ? edit.hints : undefined;
+  // Only snap when the page says 1rem is 16px, otherwise `ml-10` wouldn't be the 40px the user saw.
+  return { lineHeight: sent?.lineHeight, scale: sent?.rootPx === 16 ? scale : undefined, colorTokens: names(sent?.colorTokens), textTokens: names(sent?.textTokens), spacingTokens: names(sent?.spacingTokens) };
+}
+
 /** Returns patched code, or null if className isn't a plain string we can safely rewrite. */
 function patchClass(code: string, file: string, edit: Edit, prop: string, value: string, scale?: Scale, variant = '', warnings?: string[]): string | null {
   const { el } = located(code, file, edit);
-  const sent = edit.kind === 'style' ? edit.hints : undefined;
-  // Only snap when the page says 1rem is 16px, otherwise `ml-10` wouldn't be the 40px the user saw.
-  const hints: ClassHints = { lineHeight: sent?.lineHeight, scale: sent?.rootPx === 16 ? scale : undefined, colorTokens: names(sent?.colorTokens), textTokens: names(sent?.textTokens), spacingTokens: names(sent?.spacingTokens) };
+  const hints = classHints(edit, scale);
   const attr = attrNamed(el, 'className');
   if (!attr) {
     const classes = tailwindClasses('', prop, value, hints, variant);
@@ -427,7 +401,7 @@ function patchClass(code: string, file: string, edit: Edit, prop: string, value:
     return code.slice(0, at) + ` className="${classes}"` + code.slice(at);
   }
   const range = classNameRange(attr);
-  if (!range) return patchClassCall(code, attr, prop, value, hints, variant, warnings);
+  if (!range) return attr.value?.type === 'JSXExpressionContainer' ? patchClassExpr(code, attr.value.expression, prop, value, hints, variant, warnings) : null;
   const current = code.slice(range.start, range.end);
   if (current.includes('\\')) return null;
   const next = tailwindClasses(current, prop, value, hints, variant);
@@ -439,7 +413,7 @@ function patchClass(code: string, file: string, edit: Edit, prop: string, value:
 const CLASS_HELPERS = new Set(['cn', 'clsx', 'classNames', 'classnames', 'cx', 'twMerge', 'twJoin']);
 
 /** Every string literal inside `node`, however deeply nested (the branches of `cond && '…'`, the keys of `{ '…': on }`). */
-function stringsIn(node: unknown, out: string[] = []): string[] {
+export function stringsIn(node: unknown, out: string[] = []): string[] {
   if (!node || typeof node !== 'object') return out;
   const n = node as { type?: string; value?: unknown; quasis?: { value: { cooked?: string | null } }[] };
   if (n.type === 'StringLiteral' && typeof n.value === 'string') out.push(n.value);
@@ -458,16 +432,17 @@ function stringsIn(node: unknown, out: string[] = []): string[] {
  * classes in it; with none (`cn(buttonVariants(), className)`) the order of the pieces decides what wins, so it declines rather
  * than guess. Classes in the conditional parts that set the same property still win when their condition holds, and the edit says so.
  */
-function patchClassCall(code: string, attr: t.JSXAttribute, prop: string, value: string, hints: ClassHints, variant: string, warnings?: string[]): string | null {
-  const v = attr.value;
-  const expr = v?.type === 'JSXExpressionContainer' ? v.expression : null;
-  if (!expr) return null;
+export function patchClassExpr(code: string, expr: t.Node, prop: string, value: string, hints: ClassHints, variant: string, warnings?: string[], arrays = false): string | null {
   const literals: { start: number; end: number }[] = [];
   const conditional: string[] = [];
   let helper = '';
-  if (expr.type === 'CallExpression' && expr.callee.type === 'Identifier' && CLASS_HELPERS.has(expr.callee.name)) {
-    helper = `${expr.callee.name}()`;
-    for (const arg of expr.arguments) {
+  const call = expr.type === 'CallExpression' && expr.callee.type === 'Identifier' && CLASS_HELPERS.has(expr.callee.name) ? expr.callee.name : null;
+  // Vue and Svelte take a list of classes directly: `:class="['px-4', active && 'on']"`.
+  const pieces = call && expr.type === 'CallExpression' ? expr.arguments : arrays && expr.type === 'ArrayExpression' ? expr.elements : null;
+  if (pieces) {
+    helper = call ? `${call}()` : 'the class list';
+    for (const arg of pieces) {
+      if (!arg) continue;
       if (arg.type === 'StringLiteral' || (arg.type === 'TemplateLiteral' && arg.expressions.length === 0)) literals.push({ start: arg.start! + 1, end: arg.end! - 1 });
       else stringsIn(arg, conditional);
     }
@@ -476,8 +451,17 @@ function patchClassCall(code: string, attr: t.JSXAttribute, prop: string, value:
     for (const q of expr.quasis) literals.push({ start: q.start!, end: q.end! });
     for (const e of expr.expressions) stringsIn(e, conditional);
   } else return null;
+  const out = rewriteClassParts(code, literals, !!pieces, prop, value, hints, variant);
+  if (out === null) return null;
+  const still = conflictingClasses(conditional.join(' '), prop, hints, variant);
+  if (still.length && warnings) warnings.push(`${[...new Set(still)].join(', ')} is set under a condition in ${helper}, so ${prop} may look unchanged while it applies`);
+  return out;
+}
+
+/** Write a class into one of the plain parts of a class list and drop what it replaces from the others. Null means decline. */
+export function rewriteClassParts(code: string, literals: { start: number; end: number }[], blankOk: boolean, prop: string, value: string, hints: ClassHints, variant: string): string | null {
   // The string that gets the new class: the first with classes in it (a template may start with `${…}`). None means decline.
-  const target = literals.findIndex((l) => code.slice(l.start, l.end).trim() !== '' || expr.type === 'CallExpression');
+  const target = literals.findIndex((l) => code.slice(l.start, l.end).trim() !== '' || blankOk);
   if (target < 0) return null;
   if (literals.some((l) => code.slice(l.start, l.end).includes('\\'))) return null;
   // Keep the whitespace around the classes: in a template it is what separates them from a `${…}` next to them.
@@ -497,8 +481,6 @@ function patchClassCall(code: string, attr: t.JSXAttribute, prop: string, value:
     if (next === null) return null;
     out = out.slice(0, l.start) + next + out.slice(l.end);
   }
-  const still = conflictingClasses(conditional.join(' '), prop, hints, variant);
-  if (still.length && warnings) warnings.push(`${[...new Set(still)].join(', ')} is set under a condition in ${helper}, so ${prop} may look unchanged while it applies`);
   return out;
 }
 
@@ -578,7 +560,7 @@ function patchRule(files: Files, code: string, file: string, edit: Edit, prop: s
 /** Tag, static classes and plain text of the element at `edit.id`, for the agent-facing selection file. */
 export function describeElement(code: string, file: string, id: string, tag: string): { tag: string; component?: string; classes: string[]; text: string } | null {
   try {
-    const { el } = located(code, file, { kind: 'text', id, tag, text: '' });
+    const { el } = located(code, file, { id, tag });
     const text = el.children
       .filter((c): c is t.JSXText => c.type === 'JSXText')
       .map((c) => c.value)
@@ -602,7 +584,8 @@ function classSource(code: string, file: string, edit: Edit): string {
 /** Pure: apply an edit to the JSX file `file` (plus project css in `files` for rule edits). */
 export function applyJsxEdit(files: Files, file: string, edit: Edit, opts: JsxOptions): { files: Files; target: Target; warning?: string; select?: string } {
   if (edit.kind === 'text') return { files: { ...files, [file]: patchText(files[file], file, edit) }, target: 'text' };
-  if (edit.kind === 'attr') return { files: { ...files, [file]: patchAttr(files[file], file, edit) }, target: 'attribute' };
+  if (edit.kind === 'attr') checkAttr(edit);
+  if (edit.kind === 'attr' || edit.kind === 'prop') return { files: { ...files, [file]: patchAttr(files[file], file, edit) }, target: 'attribute' };
   if (edit.kind !== 'style') {
     const done = patchStructure(files[file], file, edit);
     return { files: { ...files, [file]: done.code }, target: 'structure', ...(done.warning ? { warning: done.warning } : {}), ...(done.movedTo === undefined ? {} : { select: refAt(done.code, done.movedTo, edit.id) }) };

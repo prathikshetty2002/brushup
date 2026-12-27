@@ -1,17 +1,20 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { EditError, type Edit, type Staleness } from '../core/edit-types';
+import { EditError, type Edit, type PropEdit, type Staleness } from '../core/edit-types';
 import { fileHash, parseSrc, parseVer } from '../core/jsx';
-import { applyJsxEdit, describeElement, TextNotHere } from '../core/jsx-patch';
+import { applyJsxEdit, describeElement, located, TextNotHere } from '../core/jsx-patch';
 import type { Scale } from '../core/tailwind';
 import { needleOf, placesIn, SKIPPED, TEXT_FILES, writePlace } from '../core/text-search';
+import { sfcVariantsOf, variantsOf, type ComponentVariants } from '../core/variants';
 import type { Files } from '../core/patch';
-import { FileSession, type Selection, type Target } from './file-session';
+import { sfcParser, SFC_FILES, type SfcParser } from '../core/sfc';
+import { applySfcEdit, describeSfc, locatedSfc, sfcPlaces } from '../core/sfc-patch';
+import { FileSession, type ElementRef, type Selection, type Target } from './file-session';
 
 export interface DevOptions {
   /**
-   * How style edits are written into JSX:
+   * How style edits are written into JSX (and Vue or Svelte templates):
    *  - 'tailwind': as arbitrary-value utility classes (`ml-[38px]`)
    *  - 'inline':   as a `style={{ ... }}` prop
    *  - 'auto':     Tailwind if the project depends on it, else inline
@@ -24,7 +27,7 @@ export interface DevOptions {
   strict?: boolean;
 }
 
-const SKIP_DIRS = new Set(['node_modules', '.git', '.brushup', 'dist', 'build', '.next', '.vite', '.turbo', 'coverage']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '.brushup', 'dist', 'build', '.next', '.vite', '.turbo', '.svelte-kit', '.nuxt', '.output', 'coverage']);
 
 function dependsOnTailwind(root: string): boolean {
   try {
@@ -55,8 +58,8 @@ export function tailwindScale(root: string): Scale {
 }
 
 /**
- * A React-style app served by a dev server. Elements are addressed by the
- * `file:line:col` the Vite plugin stamped on them, and edits patch the JSX.
+ * A React, Vue or Svelte app served by a dev server. Elements are addressed by the
+ * `file:line:col` the Vite plugin stamped on them, and edits patch the component's source.
  */
 export class DevProject extends FileSession {
   private readonly tailwind: boolean;
@@ -66,6 +69,7 @@ export class DevProject extends FileSession {
   private readonly own = new Map<string, { hashes: Set<string>; last: string }>();
 
   readonly root: string;
+  private readonly parseSfc: SfcParser;
 
   constructor(root: string, options: DevOptions = {}) {
     super();
@@ -73,6 +77,7 @@ export class DevProject extends FileSession {
     // platform separator, so compare against one normalised spelling or no edit is accepted.
     this.root = path.resolve(root);
     root = this.root;
+    this.parseSfc = sfcParser(root);
     const mode = options.style ?? 'auto';
     this.tailwind = mode === 'tailwind' || (mode === 'auto' && dependsOnTailwind(root));
     this.scale = tailwindScale(root);
@@ -83,11 +88,11 @@ export class DevProject extends FileSession {
     return { tailwind: this.tailwind, scale: this.scale };
   }
 
-  /** Where a `file:line:col` reference points, refusing anything outside the project or not JSX/TSX. */
+  /** Where a `file:line:col` reference points, refusing anything outside the project or that isn't a component file. */
   private resolve(id: string) {
     const loc = parseSrc(id);
     const file = loc && path.resolve(this.root, loc.file);
-    if (!loc || !file || !/\.[jt]sx$/.test(file) || !file.startsWith(this.root + path.sep)) throw new EditError(`Bad element reference ${id}`);
+    if (!loc || !file || !/\.([jt]sx|vue|svelte)$/.test(file) || !file.startsWith(this.root + path.sep)) throw new EditError(`Bad element reference ${id}`);
     return { ...loc, file };
   }
 
@@ -166,9 +171,10 @@ export class DevProject extends FileSession {
     return run && run.last === current && run.hashes.has(ver.file) ? 'own' : 'external';
   }
 
-  /** Next, Vite and React Router all serve `public/` from the site root. */
+  /** Next, Vite and React Router all serve `public/` from the site root; SvelteKit serves `static/`. */
   protected assets() {
-    return { dir: path.join(this.root, 'public'), urlFor: (file: string) => `/${file}` };
+    const kit = existsSync(path.join(this.root, 'src/app.html')) && !existsSync(path.join(this.root, 'index.html'));
+    return { dir: path.join(this.root, kit ? 'static' : 'public'), urlFor: (file: string) => `/${file}` };
   }
 
   protected transform(files: Files, edit: Edit, before: Files): { files: Files; target?: Target; warning?: string; select?: string } {
@@ -189,7 +195,7 @@ export class DevProject extends FileSession {
   private byValue(files: Files, edit: Edit & { kind: 'text' }): { files: Files; target: Target; warning: string } | null {
     const was = edit.was?.replace(/\s+/g, ' ').trim() ?? '';
     if (was.length < 3) return null;
-    const places = Object.keys(files).flatMap((f) => (TEXT_FILES.test(f) && !SKIPPED.test(path.relative(this.root, f)) ? placesIn(files[f], f, was) : []));
+    const places = Object.keys(files).flatMap((f) => (TEXT_FILES.test(f) && !SKIPPED.test(path.relative(this.root, f)) ? [...placesIn(files[f], f, was), ...(SFC_FILES.test(f) ? sfcPlaces(files[f], f, was, this.parseSfc) : [])] : []));
     if (!places.length) return null;
     const where = (p: (typeof places)[number]) => `${path.relative(this.root, p.file).split(path.sep).join('/')}:${p.line}`;
     if (places.length > 1) {
@@ -226,20 +232,25 @@ export class DevProject extends FileSession {
     await visit(this.root);
   }
 
-  private structured(files: Files, edit: Edit, before: Files): { files: Files; target?: Target; warning?: string; select?: string } {
+  private apply(files: Files, file: string, edit: Edit) {
     const opts = { tailwind: this.tailwind, scale: this.scale };
+    return SFC_FILES.test(file) ? applySfcEdit(files, file, edit, opts, this.parseSfc) : applyJsxEdit(files, file, edit, opts);
+  }
+
+  private structured(files: Files, edit: Edit, before: Files): { files: Files; target?: Target; warning?: string; select?: string } {
     const file = this.resolve(edit.id).file;
     // Always set from the server's own comparison: a client can't claim the file is unchanged.
     const checked = { ...edit, stale: this.staleness(edit.ver, file, before) } as Edit;
+    if (checked.kind === 'prop') checked.toggle = this.checkProp(files[file], file, checked);
     try {
-      return applyJsxEdit(files, file, checked, opts);
+      return this.apply(files, file, checked);
     } catch (err) {
       // Text written at a component's usage site (`<Button>Save</Button>`) is preferred; if the usage doesn't
       // hold it (label comes from a prop or child element), try the element the component renders.
       if (edit.kind === 'text' && edit.fallback && err instanceof TextNotHere) {
         const hostFile = this.resolve(edit.fallback).file;
         try {
-          return applyJsxEdit(files, hostFile, { ...edit, id: edit.fallback, ver: edit.fallbackVer, fallback: undefined, fallbackVer: undefined, stale: this.staleness(edit.fallbackVer, hostFile, before) }, opts);
+          return this.apply(files, hostFile, { ...edit, id: edit.fallback, ver: edit.fallbackVer, fallback: undefined, fallbackVer: undefined, stale: this.staleness(edit.fallbackVer, hostFile, before) });
         } catch (second) {
           // Neither place holds the text: the first error says why (the usage's text is an expression).
           if (second instanceof TextNotHere) throw err;
@@ -250,9 +261,39 @@ export class DevProject extends FileSession {
     }
   }
 
+  override async variants(at: ElementRef): Promise<ComponentVariants | null> {
+    const { file, name } = this.resolve(at.id);
+    if (!name) return null; // a plain element, not a component usage
+    const code = await readFile(file, 'utf8');
+    return this.variantsIn(code, file, { ...at, stale: this.staleness(at.ver, file, { [file]: code }) });
+  }
+
+  private variantsIn(code: string, file: string, at: ElementRef & { stale?: Staleness }) {
+    const read = (f: string) => {
+      try {
+        return readFileSync(f, 'utf8');
+      } catch {
+        return null;
+      }
+    };
+    if (SFC_FILES.test(file)) return sfcVariantsOf(code, file, locatedSfc(code, file, at, this.parseSfc), this.root, read, this.parseSfc);
+    return variantsOf(code, file, located(code, file, at).el, this.root, read);
+  }
+
+  /** The name and value come from the page: only write ones the component's own source offers. */
+  private checkProp(code: string, file: string, edit: PropEdit) {
+    const found = this.variantsIn(code, file, edit);
+    const group = found?.groups.find((g) => g.name === edit.name);
+    if (!found || !group) throw new EditError(`Brushup can't find a "${String(edit.name)}" choice in this component's source`);
+    if (!group.options.includes(edit.value)) throw new EditError(`<${found.component}> has no ${group.name} called "${String(edit.value)}" (it has ${group.options.join(', ')})`);
+    if (group.why) throw new EditError(group.why);
+    return group.toggle;
+  }
+
   protected async describe(sel: Selection) {
     const { file, line, col } = this.resolve(sel.id);
-    const info = describeElement(await readFile(file, 'utf8'), file, sel.id, sel.tag);
+    const code = await readFile(file, 'utf8');
+    const info = SFC_FILES.test(file) ? describeSfc(code, file, sel.id, sel.tag, this.parseSfc) : describeElement(code, file, sel.id, sel.tag);
     return info && { file: path.relative(this.root, file), line, col, ...info };
   }
 }

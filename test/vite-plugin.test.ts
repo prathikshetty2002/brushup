@@ -23,7 +23,7 @@ async function start(plugins: { name: string }[]) {
   const p = brushup() as any;
   p.configResolved({ root: dir, plugins });
   await p.configureServer({ httpServer: { once: (_: string, cb: () => void) => (closeServer = cb) }, config: { logger: { info() {} } } });
-  const run = (code: string, rel: string) => p.transform.call({}, code, path.join(dir, rel));
+  const run = (code: string, rel: string) => p.transform.handler.call({}, code, path.join(dir, rel));
   return { p, run };
 }
 
@@ -60,5 +60,26 @@ describe('the Vite plugin in a server-rendered framework (React Router, Remix)',
     await mkdir(path.join(dir, 'src'));
     const { run } = await start([{ name: 'react-router' }]);
     expect(run(JSX, 'src/root.jsx').code).toContain('virtual:brushup-client');
+  });
+});
+
+describe('the Vite plugin with Vue and Svelte', () => {
+  it('tags component files, but not the parts of one or a raw import, and runs before any preprocessor', async () => {
+    const { p, run } = await start([]);
+    expect(p.transform.order).toBe('pre');
+    const { symlink } = await import('node:fs/promises');
+    await symlink(path.resolve('node_modules'), path.join(dir, 'node_modules'));
+    p.configResolved({ root: dir, plugins: [] }); // the compilers are found once installed
+    const vue = '<template>\n  <p>Hi</p>\n</template>\n';
+    expect(run(vue, 'app/A.vue').code).toContain('<p data-brushup-src="app/A.vue:2:2"');
+    expect(run('<p>Hi</p>', 'app/A.svelte').code).toContain('<p data-brushup-src="app/A.svelte:1:0"');
+    expect(run(vue, 'app/A.vue?vue&type=style&index=0&lang.css')).toBeNull();
+    expect(run(vue, 'app/A.vue?raw')).toBeNull();
+  });
+
+  it('loads the canvas from SvelteKit\'s browser entry, and drops the HTML hook SvelteKit warns about', async () => {
+    const { p, run } = await start([{ name: 'vite-plugin-sveltekit-setup' }]);
+    expect(p.transformIndexHtml).toBeUndefined();
+    for (const f of ['.svelte-kit/generated/client/app.js', '.svelte-kit/generated/dev/client/app.js']) expect(run('export {};', f).code).toContain('import "virtual:brushup-client";');
   });
 });

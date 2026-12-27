@@ -84,7 +84,7 @@ export async function getSelection(ctx: ToolContext): Promise<ToolResult> {
 }
 
 interface LoggedEdit {
-  kind: 'style' | 'text' | 'delete' | 'duplicate' | 'moveUp' | 'moveDown' | 'wrap' | 'attr';
+  kind: 'style' | 'text' | 'delete' | 'duplicate' | 'moveUp' | 'moveDown' | 'wrap' | 'attr' | 'prop';
   name?: string;
   value?: string;
   id: string;
@@ -93,7 +93,7 @@ interface LoggedEdit {
 }
 
 const summarize = (e: LoggedEdit) =>
-  e.kind === 'attr'
+  e.kind === 'attr' || e.kind === 'prop'
     ? { target: shortRef(e.id), change: `${e.name} → "${(e.value ?? '').slice(0, 80)}"` }
     : e.kind === 'delete' || e.kind === 'duplicate' || e.kind === 'moveUp' || e.kind === 'moveDown' || e.kind === 'wrap'
     ? { target: shortRef(e.id), change: { delete: 'element deleted', duplicate: 'element duplicated (a copy was added right after it)', moveUp: 'element moved up, swapped with the one before it', moveDown: 'element moved down, swapped with the one after it', wrap: 'element wrapped in a <div>' }[e.kind] }

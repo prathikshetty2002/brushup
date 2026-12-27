@@ -155,7 +155,7 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="try-title">Try the panel right here.</h2>
-            <p>Pick any part of the card. Move it, delete it, change its spacing, double-click to retype it, or leave a note for Claude. The code Brushup would write shows up below.</p>
+            <p>Pick any part of the card. Move it, change its spacing, switch the button's look, double-click to retype, or leave a note for Claude. The code Brushup would write shows up below.</p>
           </div>
 
           <div class="studio">
@@ -189,7 +189,12 @@
                   <button type="button" data-move="-1" aria-label="Move up">↑ Up</button><button type="button" data-move="1" aria-label="Move down">↓ Down</button><button type="button" data-delete>Delete</button>
                 </div>
               </div>
-              <div class="pgroup">
+              <div class="pgroup" data-looks hidden>
+                <p class="plabel">Button looks</p>
+                <div class="chips chips-3" data-look role="group" aria-label="Variant"></div>
+                <div class="chips chips-3" data-wide role="group" aria-label="Full width"></div>
+              </div>
+              <div class="pgroup" data-spacing>
                 <p class="plabel">Spacing</p>
                 <div class="chips" data-pads role="group" aria-label="Spacing"></div>
               </div>
@@ -297,7 +302,7 @@
           <div class="install-card">
           <div class="install-copy">
             <h2 id="install-title">Install it your way.</h2>
-            <p>For Next.js, Vite + React and plain HTML. Free.</p>
+            <p>For React, Next.js, Vue, Svelte and plain HTML. Free.</p>
           </div>
           <div class="setup">
             <div class="setup-tabs" role="tablist" aria-label="How to install">
@@ -319,7 +324,7 @@
               <p class="setup-lead">Paste this into Claude Code. It does the rest.</p>
 <pre class="prompt" id="agent-prompt">Set up Brushup in this project, then use it to clean up the UI.
 
-1. Check the project is Next.js, Vite with React, or plain HTML, and that Node.js is 20.9 or newer. If it isn't, stop and tell me why.
+1. Check the project is Next.js, Vite with React, Vue or Svelte, SvelteKit, or plain HTML, and that Node.js is 20.9 or newer. If it isn't, stop and tell me why.
 2. From the project root, run: npx brushup init --mcp
    It installs brushup as a dev dependency, wires it into the dev server config, adds a Brushup section to CLAUDE.md and registers the Brushup MCP server in .mcp.json.
 3. Start the dev server and ask me to open the app in the browser. Confirm the Brushup panel shows on the page. If it doesn't, follow https://github.com/prathikshetty2002/brushup/blob/main/docs/GUIDE.md to fix the wiring.
@@ -346,7 +351,7 @@
           <div class="faq-list">
             <details open>
               <summary>Which projects does it work with?</summary>
-              <p>Next.js (App Router and Pages, Turbopack and webpack), Vite with React, and plain HTML files. It understands Tailwind, CSS Modules and component libraries like shadcn/ui. Vue, Svelte and Astro aren't supported yet.</p>
+              <p>Next.js (App Router and Pages, Turbopack and webpack), Vite with React, Vue 3 or Svelte 5, SvelteKit, and plain HTML files. It understands Tailwind, CSS Modules and component libraries like shadcn/ui. Nuxt and Astro aren't supported yet.</p>
             </details>
             <details>
               <summary>Will it rewrite my code in ways I can't follow?</summary>

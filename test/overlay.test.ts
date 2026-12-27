@@ -737,7 +737,7 @@ describe('dev-server mode references (component usage sites)', () => {
     expect(o.all('edits')).toHaveLength(0);
     expect(o.last('edit').edit.id).toBe('src/List.tsx:3:2');
     await ok('h1', { target: 'class' });
-    expect(status()).toBe('Saved · Tailwind class · 2 elements share this JSX');
+    expect(status()).toBe('Saved · Tailwind class · 2 elements share this code');
   });
 
   it('a note on a component records its usage site', async () => {
@@ -2193,5 +2193,45 @@ describe('theme colours in the Style tab', () => {
     sw[0].click();
     await settle();
     expect(o.last('edit').edit).toMatchObject({ props: { color: 'var(--color-ink)' }, hints: { colorTokens: ['ink', 'accent'] } });
+  });
+});
+
+describe('a component\'s own looks in the Style tab', () => {
+  const FOUND = { component: 'Button', groups: [
+    { name: 'variant', options: ['default', 'outline'], value: 'default', isDefault: true },
+    { name: 'size', options: ['sm', 'lg'], value: null, isDefault: false, why: 'size is computed here' },
+  ] };
+  const chips = () => [...o.root.querySelectorAll('.compsec .chip')] as HTMLButtonElement[];
+  const open = async () => {
+    o.destroy();
+    document.body.innerHTML = '<button data-brushup-src="src/ui/button.tsx:9:9" data-brushup-use="src/App.tsx:5:6#Button" data-brushup-uv="a.b.0.1">Go</button><p data-brushup-src="src/App.tsx:7:6">Hi</p>';
+    o = await loadOverlay({ mode: 'dev' });
+    click(document.querySelector('body > button')!);
+  };
+
+  it('asks once per selection, shows the choices and writes the one picked', async () => {
+    await open();
+    expect(o.all('variants')).toHaveLength(1);
+    expect(o.last('variants').at).toMatchObject({ id: 'src/App.tsx:5:6#Button', ver: 'a.b.0.1' });
+    o.reply({ ok: true, variants: FOUND });
+    await settle();
+    expect(o.root.querySelector('.compsec h3')!.textContent).toBe('Button');
+    expect(chips().map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.disabled])).toEqual([['default', 'true', false], ['outline', 'false', false], ['sm', 'false', true], ['lg', 'false', true]]);
+    expect(o.root.querySelector('.compwhy')!.textContent).toBe('size is computed here');
+    chips()[0].click(); // already chosen
+    await settle();
+    expect(o.all('edit')).toHaveLength(0);
+    chips()[1].click();
+    await settle();
+    expect(o.last('edit').edit).toMatchObject({ kind: 'prop', id: 'src/App.tsx:5:6#Button', name: 'variant', value: 'outline' });
+  });
+
+  it('hides them for a plain element, and ignores an answer that arrives after the selection moved on', async () => {
+    await open();
+    click(document.querySelector('p')!);
+    expect(o.all('variants')).toHaveLength(1);
+    o.reply({ ok: true, variants: FOUND });
+    await settle();
+    expect((o.root.querySelector('.compsec') as HTMLElement).hidden).toBe(true);
   });
 });

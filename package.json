@@ -1,8 +1,8 @@
 {
   "name": "brushup",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "type": "module",
-  "description": "A visual canvas for touching up agent-generated UI on the page itself. Edits are written back to your HTML/CSS, React and Tailwind source, and Claude Code can read your notes over MCP.",
+  "description": "A visual canvas for touching up agent-generated UI on the page itself. Edits are written back to your HTML/CSS, React, Vue, Svelte and Tailwind source, and Claude Code can read your notes over MCP.",
   "scripts": {
     "brushup": "tsx src/cli.ts",
     "site:dev": "vite --config website/vite.config.js",
@@ -38,10 +38,12 @@
     "jsdom": "^31.0.1",
     "playwright-core": "^1.65.1",
     "react": "^19.3.1",
+    "svelte": "^5.63.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "vue": "^3.5.48"
   },
   "exports": {
     "./vite": {
@@ -90,6 +92,8 @@
     "tailwindcss",
     "nextjs",
     "react",
+    "vue",
+    "svelte",
     "vite",
     "shadcn",
     "mcp",

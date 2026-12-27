@@ -17,7 +17,7 @@ Everything is written to your real source files (Tailwind classes, JSX, CSS), as
 ## 1. What you need
 
 - **Node 20.9 or newer.**
-- **A project**: Next.js 15.3+ (tested on 16.4, App Router, Turbopack and webpack), Vite 5+ with React (tested on 8), React Router v7 or Remix on Vite (tested on React Router 7 with Tailwind 4), or a plain HTML file. Tailwind and shadcn/ui are supported, not required.
+- **A project**: Next.js 15.3+ (tested on 16.4, App Router, Turbopack and webpack), Vite 5+ with React, Vue 3.4+ or Svelte 5 (tested on Vite 8), SvelteKit (tested on 3.7), React Router v7 or Remix on Vite (tested on React Router 7 with Tailwind 4), or a plain HTML file. Tailwind and shadcn/ui are supported, not required.
 - **Claude Code** (any recent version) for loops B and C.
 - A modern browser (checked in Chromium, Firefox and WebKit; Safari itself is untested).
 
@@ -57,7 +57,7 @@ import { BrushupScript } from "brushup/next/script";
 <body>{children}<BrushupScript /></body>
 ```
 
-and the Vite one: `import brushup from "brushup/vite"` and `plugins: [react(), brushup()]`.
+and the Vite one: `import brushup from "brushup/vite"` and `plugins: [react(), brushup()]` (the same with `vue()`, `svelte()` or `sveltekit()`).
 
 `withBrushup` only does anything under `next dev`. In `next build` it does nothing, and `<BrushupScript />` renders nothing, so production output has no Brushup code (verified).
 
@@ -89,6 +89,7 @@ Click an element to select it. The panel shows what it is and where it lives in 
 | Padding | Drag the **green** grips just inside an edge, inward to grow | `pl-[24px]` etc. |
 | Margin | Drag the **orange** grips just outside an edge, outward to grow | `mt-[16px]` etc. |
 | Precise values | Type in the **Style** tab (size, weight, colour, line height, spacing) | Tailwind class, inline style, or the CSS rule |
+| Switch a component's look | Select it, click a choice under its name in the **Style** tab | `<Button variant="outline">` where you use it |
 | Change text | Double-click it, type, Enter (Esc cancels) | The text in your JSX/HTML |
 | Several at once | **Shift+click** more elements, then do any of the above | One edit, **one undo step** |
 | Undo / redo | `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` | The file is restored |
@@ -104,9 +105,11 @@ Drags snap to a 4px grid (Tailwind's spacing step). Hold **Shift** for 1px preci
 
 **Theme colours.** If your project defines colours as `--color-*` variables (Tailwind 4's `@theme` does), the Style tab shows them as swatches under Color. Click one and Brushup writes the theme's own class, such as `text-accent`, so the colour stays tied to your design system instead of becoming a one-off hex.
 
+**A component's own looks.** Select a component such as a shadcn/ui `<Button>` and the Style tab lists the looks its source offers, read from a `cva(...)` (or `tv(...)`) call or a plain lookup like `styles[variant]`. Click one to use it here; other buttons stay as they are. On/off options such as `loading` show as *off* and *on*: on writes `loading`, off takes it out again. It works the same in Vue and Svelte. If the value is computed, or could come from a `{...spread}`, the choices are greyed out and the panel says why. Components from a package or outside the project folder aren't listed.
+
 **Three things worth knowing**
 
-- **One line of JSX can be many elements.** The three cards in a `.map()` are one `<Card>` in your source, so resizing one resizes all three. The status line tells you ("2 elements share this JSX").
+- **One line of JSX can be many elements.** The three cards in a `.map()` are one `<Card>` in your source, so resizing one resizes all three. The status line tells you ("2 elements share this code").
 - **Edits go to where you use a component.** Tweaking one shadcn `<Button>` writes `<Button className="px-6">` at that usage, not into the shared `button.tsx`, so other buttons stay as they are.
 - **Brushup refuses rather than guesses.** See [section 7](#7-when-brushup-says-no).
 
@@ -241,7 +244,7 @@ So a one-word change took **up to about 280,000 tokens**, and about 90,000 in a 
 
 ## 11. Limits today
 
-Tested by hand on Linux with Chrome, and in CI on Windows, macOS and three browser engines. Supported frameworks are Next.js (App and Pages Router), Vite + React, React Router v7 / Remix (Vite) and plain HTML. Not supported yet: Vue, Svelte, Astro, CSS Modules, CSS-in-JS, a screenshot tool (deliberately: `brushup_inspect` gives Claude numbers instead). Full list in the README.
+Tested by hand on Linux with Chrome, and in CI on Windows, macOS and three browser engines. Supported frameworks are Next.js (App and Pages Router), Vite with React, Vue 3.4+ or Svelte 5, SvelteKit, React Router v7 / Remix (Vite) and plain HTML. Not supported yet: Nuxt, Astro, Svelte 4, CSS Modules, CSS-in-JS, a screenshot tool (deliberately: `brushup_inspect` gives Claude numbers instead). Full list in the README.
 
 ---
 

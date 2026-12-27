@@ -235,6 +235,9 @@ section { position: relative; }
 .mh-eyebrow { font-size: 0.875rem; font-weight: 600; color: var(--ink-deep); }
 .mh-title { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.04; font-size: 3rem; color: var(--night); }
 .mh-body { font-size: 1.125rem; color: var(--night); }
+.mh-btn[data-look='outline'] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.mh-btn[data-look='soft'] { background: rgb(42 18 8 / 0.1); color: var(--night); }
+.mh-btn[data-wide='true'] { justify-self: stretch; text-align: center; }
 .mh-btn { margin-top: 8px; padding: 12px 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 0.9375rem; }
 
 .panel { display: grid; gap: 26px; align-content: start; padding: 28px; background: var(--night); color: var(--sand); border-radius: var(--r-m); font-size: 0.9375rem; box-shadow: var(--lift); }
@@ -257,12 +260,16 @@ section { position: relative; }
 .mini-hero [data-el].is-flag { outline: 2px dashed var(--saffron); }
 .ppanel[hidden] { display: none; }
 .pgroup[hidden] { display: none; }
+/* The looks take the place of Spacing and the tip under it, at the same height, so the code below doesn't jump. */
+.pgroup[data-looks]:not([hidden]) { align-content: start; min-height: 144px; }
+.pgroup[data-looks]:not([hidden]) ~ .panel-hint { display: none; }
 .plabel { font-weight: 700; color: var(--paper); }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .chips button { min-height: 42px; border: 0; border-radius: var(--r-s); cursor: pointer; background: rgb(246 230 204 / 0.1); color: var(--sand); font: 500 0.8125rem/1 var(--mono); transition: background-color 140ms ease; }
 .chips button:hover { background: rgb(246 230 204 / 0.2); }
 .chips button[aria-pressed='true'] { background: var(--paper); color: var(--night); }
 .chips-3 { grid-template-columns: repeat(3, 1fr); }
+.chips-3[data-wide] { grid-template-columns: 1fr 1fr; }
 [data-picks] button, .chips-3 button { font-family: var(--sans); font-weight: 600; }
 .chips button:disabled { opacity: 0.35; cursor: default; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

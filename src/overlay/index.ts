@@ -1,4 +1,5 @@
 import type { Edit, Scope, Target } from '../core/edit-types';
+import type { ComponentVariants } from '../core/variants';
 import type { Note } from '../server/notes';
 import { arrangeOffsets, needs } from './arrange';
 import { TEXT_SIZES } from './scale';
@@ -39,6 +40,8 @@ interface Result {
   savings?: SavingsView;
   /** Where the edited element now is (`file:line:col`), when the edit moved it. */
   select?: string;
+  /** Answer to a `variants` request: the looks the selected component offers. */
+  variants?: ComponentVariants | null;
   /** An uploaded image: what to write as its `src`, and the file it was saved as. */
   src?: string;
   saved?: string;
@@ -111,6 +114,7 @@ function connect() {
       freshListeners.forEach((f) => f());
       state.hash = msg.hash;
       void reload(!!msg.css);
+      setTimeout(() => void refreshLooks(true), 300);
       if (panel.changesOpen()) refreshChanges();
       if (panel.layersOpen()) setTimeout(refreshLayers, 300);
       if (panel.a11yOpen()) setTimeout(scanA11y, 400);
@@ -242,6 +246,37 @@ function refreshPanel() {
     panel.setSizeTokens(themeScan().text, themeScan().spacing);
   }
   panel.show(el, detail || undefined, el ? `<${tagOf(el)}>` : '', el ? suggestKind(el) : 'element', el && DEV ? sourceOf(el) : null);
+  void refreshLooks();
+}
+
+/* ---------- a component's own looks ---------- */
+
+/** The usage the panel's choices are for (reference and version), so a repaint doesn't ask the server again. */
+let looksKey = '';
+
+/** Ask which looks the selected component offers. `fresh` asks again even if nothing on the page changed (an undo). */
+async function refreshLooks(fresh = false) {
+  const el = sels.length === 1 ? selected() : null;
+  const key = DEV && el?.hasAttribute(USE) ? `${refOf(el)}|${el.getAttribute(UV) ?? ''}` : '';
+  if (key === looksKey && !(fresh && key)) return;
+  if (key.split('|')[0] !== looksKey.split('|')[0]) panel.setLooks(null);
+  looksKey = key;
+  if (!key || !el) return;
+  const r = await rpc({ type: 'variants', at: { id: refOf(el), tag: tagOf(el), ident: identOf(el), ver: verOf(el) } });
+  if (key === looksKey) panel.setLooks((r.ok && r.variants) || null);
+}
+
+/** Write one of the component's looks at the place it is used. The dev server redraws it, so there is nothing to preview. */
+async function commitLook(name: string, value: string) {
+  const el = selected();
+  if (!el) return;
+  const shared = instances(refOf(el)).length;
+  const r = await send({ kind: 'prop', id: refOf(el), tag: tagOf(el), name, value, ident: identOf(el), ver: verOf(el) });
+  if (r.ok) {
+    const saved = `Saved · ${name} is ${value === 'true' ? 'on' : value === 'false' ? 'off' : value}${shared > 1 ? ` · ${shared} elements share this code` : ''}`;
+    panel.setStatus(r.warning ? `${saved} — ${r.warning}` : saved, r.warning ? 'warn' : 'ok', { undo: true });
+  }
+  void refreshLooks(true);
 }
 
 /** Select `el`; with `add` (Shift+click) toggle it in or out of the current selection instead. */
@@ -643,7 +678,7 @@ const LABEL: Partial<Record<Target, string>> = { class: 'Tailwind class', inline
 function reportSaved(el: HTMLElement | null, r: Result, count = 1) {
   const where = r.target && LABEL[r.target];
   const shared = DEV && el && count === 1 ? instances(refOf(el)).length : 1;
-  const saved = `Saved${count > 1 ? ` · ${count} elements` : ''}${where ? ` · ${where}` : ''}${shared > 1 ? ` · ${shared} elements share this JSX` : ''}`;
+  const saved = `Saved${count > 1 ? ` · ${count} elements` : ''}${where ? ` · ${where}` : ''}${shared > 1 ? ` · ${shared} elements share this code` : ''}`;
   if (r.warning) panel.setStatus(`${saved} — ${r.warning}`, 'warn', { undo: true });
   else panel.setStatus(saved, 'ok', { undo: true });
 }
@@ -684,6 +719,7 @@ function describeWish(edits: Edit[], el: HTMLElement): string | null {
     if (e.kind === 'moveUp') return 'move this element up (swap it with the one before it)';
     if (e.kind === 'moveDown') return 'move this element down (swap it with the one after it)';
     if (e.kind === 'wrap') return 'wrap this element in a <div>';
+    if (e.kind === 'prop') return `set this component's ${e.name} to “${e.value}”`;
     if (e.kind === 'attr') return `set this image's ${e.name} to “${e.value}”`;
     return null; // text edits have their own note
   })();
@@ -842,7 +878,7 @@ function componentFrom(el: HTMLElement, parent: HTMLElement | null): string | un
   const file = fileOf(el);
   if (!file || (parent && fileOf(parent) === file)) return undefined;
   const parts = file.split('/');
-  let base = parts.pop()!.replace(/\.[^.]+$/, '');
+  let base = parts.pop()!.replace(/\.[^.]+$/, '').replace(/^\+/, ''); // SvelteKit: +page.svelte
   // `index.tsx`, `page.tsx` and the like are named by their folder (`hero/index.tsx` is Hero); in a folder that says nothing too, there is no name.
   if (GENERIC_FILES.has(base)) {
     base = parts.pop() ?? '';
@@ -974,7 +1010,7 @@ async function structure(kind: 'delete' | 'duplicate' | 'moveUp' | 'moveDown' | 
   const what = els.length > 1 ? `${els.length} elements` : `<${tagOf(els[0])}>`;
   const did = { delete: 'Deleted', duplicate: 'Duplicated', moveUp: 'Moved', moveDown: 'Moved', wrap: 'Wrapped' }[kind];
   const done = { delete: 'are gone', duplicate: 'got a copy', moveUp: 'moved', moveDown: 'moved', wrap: 'were wrapped' }[kind];
-  const note = shared > 1 ? ` · ${shared} elements share this JSX, so all of them ${done}` : '';
+  const note = shared > 1 ? ` · ${shared} elements share this code, so all of them ${done}` : '';
   if (kind === 'delete') select(null);
   const text = `${did} ${what}${kind === 'moveUp' ? ' up' : kind === 'moveDown' ? ' down' : kind === 'wrap' ? ' in a <div>' : ''}${note}`;
   // A moved element's old line now belongs to its neighbour: once the page has reloaded, select the element where it ended up.
@@ -1384,6 +1420,7 @@ const panel = createPanel({
     const el = selected();
     if (el) void commitAttr(el, name, value, explicit);
   },
+  onComponentProp: (name, value) => void commitLook(name, value),
   onImageUpload: (file) => void uploadImage(file),
   onA11yAlt(id) {
     const issue = a11yIssues.get(id);
@@ -1447,7 +1484,21 @@ function handleInfo(): HandleInfo | null {
   };
 }
 
+/** The selected element as last drawn (which usage, which classes), to notice when the page has redrawn it. */
+let drawn = '';
+/** The fields show computed values, so read them again once the element's new classes (and any transition) have settled. */
+function followRedraw() {
+  const el = selected();
+  const now = el ? `${refOf(el)}|${el.getAttribute('class') ?? ''}` : '';
+  if (now === drawn) return;
+  const sameElement = now.split('|')[0] === drawn.split('|')[0];
+  drawn = now;
+  if (!el || !sameElement) return; // a new selection has just filled the fields
+  for (const ms of [400, 1200]) setTimeout(() => drawn === now && !state.editing && !previews.size && !hdrag && refreshPanel(), ms);
+}
+
 (function frame() {
+  followRedraw();
   if (location.pathname !== lastPath || (domDirty && Date.now() - lastRefresh > 500)) {
     domDirty = false;
     refreshNotes();

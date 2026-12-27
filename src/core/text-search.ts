@@ -3,20 +3,21 @@ import type * as t from '@babel/types';
 import { escapeJsxText } from './jsx-patch';
 import { replaceLiteral } from './jsx-patch';
 import { walk } from './jsx';
+import { scriptOnly } from './variants';
 
 /**
  * Finding where a piece of text is written when the structured routes (literal children, `.map` over a literal
  * list) don't apply: props, constants, state defaults, filtered lists, translation files. The text on the page is
  * the key: if exactly one string in the project's source says exactly that, that is where it comes from.
  */
-export type Place = { file: string; start: number; end: number; line: number; kind: 'string' | 'attribute' | 'jsx-text' | 'json' };
+export type Place = { file: string; start: number; end: number; line: number; kind: 'string' | 'attribute' | 'jsx-text' | 'json' | 'markup'; /** How a Vue or Svelte template spells the new text here. */ write?: (text: string) => string };
 
 const collapse = (v: string) => v.replace(/\s+/g, ' ').trim();
 // Attributes whose strings are identifiers, not words a person reads.
-const NOT_TEXT_ATTRS = new Set(['className', 'class', 'id', 'key', 'ref', 'style', 'htmlFor', 'type', 'href', 'src', 'rel', 'target', 'role', 'name', 'slot', 'variant', 'size', 'as', 'to', 'method', 'action', 'lang', 'dir']);
+export const NOT_TEXT_ATTRS = new Set(['className', 'class', 'id', 'key', 'ref', 'style', 'htmlFor', 'type', 'href', 'src', 'rel', 'target', 'role', 'name', 'slot', 'variant', 'size', 'as', 'to', 'method', 'action', 'lang', 'dir']);
 
-export const TEXT_FILES = /\.(tsx|jsx|ts|js|mjs|cjs|json)$/;
-export const SKIPPED = /(^|[\\/])(node_modules|\.git|\.brushup|\.next|\.turbo|\.vite|dist|build|coverage|out|__tests__|__mocks__|__snapshots__|tests?|e2e|cypress|stories|fixtures?)([\\/]|$)|\.(test|spec|stories|d)\.[a-z]+$|(^|[\\/])(package|package-lock|tsconfig[^\\/]*|components)\.json$|[^\\/]*\.config\.[a-z]+$|(^|[\\/])\.[^\\/]+$/i;
+export const TEXT_FILES = /\.(tsx|jsx|ts|js|mjs|cjs|json|vue|svelte)$/;
+export const SKIPPED = /(^|[\\/])(node_modules|\.git|\.brushup|\.next|\.turbo|\.vite|\.svelte-kit|\.nuxt|\.output|dist|build|coverage|out|__tests__|__mocks__|__snapshots__|tests?|e2e|cypress|stories|fixtures?)([\\/]|$)|\.(test|spec|stories|d)\.[a-z]+$|(^|[\\/])(package|package-lock|tsconfig[^\\/]*|components)\.json$|[^\\/]*\.config\.[a-z]+$|(^|[\\/])\.[^\\/]+$/i;
 
 /** A short, distinctive piece of `text` that must appear in any file that writes it (cheap pre-filter before parsing). */
 export const needleOf = (text: string): string | null => {
@@ -25,7 +26,7 @@ export const needleOf = (text: string): string | null => {
 };
 
 function parseCode(code: string, file: string): t.File | null {
-  for (const plugins of [['typescript', 'jsx'], ['jsx']] as const) {
+  for (const plugins of [['typescript', 'jsx'], ['jsx'], ['typescript']] as const) {
     try {
       return parse(code, { sourceType: 'module', sourceFilename: file, plugins: [...plugins], errorRecovery: false });
     } catch {
@@ -53,7 +54,7 @@ export function placesIn(code: string, file: string, text: string): Place[] {
     }
     return out;
   }
-  const ast = parseCode(code, file);
+  const ast = parseCode(/\.(vue|svelte)$/.test(file) ? scriptOnly(code) : code, file);
   if (!ast) return out;
   const skip = new Set<t.Node>(); // strings that are identifiers, import paths or keys, not words a person reads
   const attrValue = new Set<t.Node>(); // JSX attribute values that are readable text (label="Save")
@@ -81,6 +82,7 @@ export function placesIn(code: string, file: string, text: string): Place[] {
 /** `text` written into the place `p` in `code`, in a form that suits it (quote style, JSX escapes, JSON). */
 export function writePlace(code: string, p: Place, text: string): string {
   const body = text.trim();
+  if (p.write) return code.slice(0, p.start) + p.write(body) + code.slice(p.end);
   if (p.kind === 'json') return code.slice(0, p.start) + JSON.stringify(body) + code.slice(p.end);
   if (p.kind === 'jsx-text') {
     const inner = code.slice(p.start, p.end);

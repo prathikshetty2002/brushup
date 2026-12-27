@@ -44,12 +44,12 @@ When your agent changes the code, the canvas updates in place.
   </tr>
 </table>
 
-| | Static HTML | Vite (React) | Next.js (App Router) |
-| --- | --- | --- | --- |
-| Edits go to | HTML / linked CSS | JSX: Tailwind classes or `style={{}}` | JSX: Tailwind classes or `style={{}}` |
-| shadcn/ui | n/a | yes | yes |
-| Live updates | Brushup's file watcher | Vite HMR | Next Fast Refresh |
-| Notes | yes | yes | yes |
+| | Static HTML | Vite (React) | Vite (Vue, Svelte), SvelteKit | Next.js (App Router) |
+| --- | --- | --- | --- | --- |
+| Edits go to | HTML / linked CSS | JSX: Tailwind classes or `style={{}}` | the template: Tailwind classes or `style=""` | JSX: Tailwind classes or `style={{}}` |
+| shadcn/ui | n/a | yes | its Vue and Svelte ports, untested | yes |
+| Live updates | Brushup's file watcher | Vite HMR | Vite HMR | Next Fast Refresh |
+| Notes | yes | yes | yes | yes |
 
 ## Tested on
 
@@ -60,6 +60,8 @@ When your agent changes the code, the canvas updates in place.
 | Vite | 8 | plugin API is unchanged back to 5, untested |
 | React Router | 7 (Vite, server-rendered) with Tailwind 4 | tried by hand: text and style edits write back. The canvas loads from `app/root.tsx`. Remix on Vite also works: tried by hand, the canvas loads and nudge, text and delete edits write back |
 | React | 19 | |
+| Vue | 3.5 on Vite 8, in a small real app | 3.4 is the lowest version that works (older ones don't give the template's positions) |
+| Svelte, SvelteKit | Svelte 5.63 on Vite 8 and SvelteKit 3.7, in small real apps | Svelte 4 isn't supported |
 | Tailwind | 4.3 and 3.4 | the installed version decides whether off-scale values become `ml-9.5` (v4) or `ml-[38px]` (v3) |
 | shadcn/ui | current Base UI version | Radix-based versions forward props the same way, untested |
 | Browser | Chrome by hand; Chromium, Firefox and WebKit (Safari's engine) driven by CI | the CI check selects, edits in the panel, drags, edits text and undoes in each, on Linux; Safari itself and mobile browsers are untested |
@@ -96,6 +98,16 @@ import brushup from 'brushup/vite'
 export default defineConfig({ plugins: [react(), tailwindcss(), brushup()] })
 ```
 
+## Quick start (Vite + Vue, Svelte or SvelteKit)
+
+```ts
+// vite.config.ts: add brushup() after your framework's plugin
+import brushup from 'brushup/vite'
+export default defineConfig({ plugins: [vue(), brushup()] }) // or svelte(), or sveltekit()
+```
+
+`npx brushup init --mcp` adds it for you.
+
 ## Quick start (plain HTML)
 
 ```bash
@@ -120,6 +132,7 @@ npx brushup page.html          # http://127.0.0.1:4321
 | Padding | Drag the **green** grips just inside each edge inward to grow it (hidden on elements smaller than 48px) |
 | Margin | Drag the **orange** grips just outside each edge outward to grow it |
 | Snap | Handle drags snap to the 4px grid (Tailwind's spacing step); hold **Shift** for 1px precision. A label shows the value as you drag, and hovering a padding/margin grip shades the area |
+| Component looks | Select a component (a shadcn/ui `<Button>`) and click one of the choices its source offers (`variant`, `size`, or `loading` on and off); it is written where the component is used |
 | Edit text | Double-click an element that only contains text; Enter commits, Esc cancels |
 | Type, spacing, size | Fields in the **Style** tab |
 | Add a note | Select an element, press **N** (or Notes tab) |
@@ -193,6 +206,14 @@ Source files are the single source of truth; the canvas holds no state of its ow
 - **Dynamic code is never guessed at.** `className={cn('p-4', active && 'ml-2', className)}` (also `clsx`, `classNames`, `cx`, `twMerge`) and template literals are edited in their plain string parts, and the conditional parts are left alone with a warning if they set the same property. With no plain string to write into (`cn(buttonVariants(), className)`) it falls back to an inline style. A `style` variable, or text that comes from `{expression}`, is refused with the reason.
 - Elements rendered from one JSX line (a `.map()`, a reused component) change together; the canvas says how many share it. Tick *Edit the shared CSS rule* to change a CSS rule on purpose.
 
+**Vue and Svelte (Vite, SvelteKit)**
+- Files are read with your project's own compiler (Vue 3.4+, Svelte 5+), and the same rules as JSX apply: small splices, components edited where they are used, and a refusal with the reason when something is computed.
+- **Classes:** a plain `class` is rewritten. In `:class="['px-4', on && 'mt-8']"`, `class={[…]}` or `class="px-4 {x}"` only the plain part is, with a warning if a conditional part sets the same property.
+- **Styles:** without Tailwind, edits go to the `style` attribute (or a `style:` directive in Svelte when `style` is computed). Tick *Edit the shared CSS rule* to change the matching rule in the component's own `<style>`, or in a stylesheet.
+- **Text:** text typed in the template is edited there; `{{ title }}` or `{title}` is found by its value in your scripts and templates, and edited when exactly one place writes it.
+- Deleting, copying or moving an element drawn by `v-for` / `{#each}`, or part of a `v-if` / `{#if}`, is refused.
+- A Vue component with several root elements isn't tagged where it is used (Vue would warn about the extra attribute); the elements inside it still are.
+
 **HTML / CSS**
 - A style edit goes to the winning CSS rule only if that rule targets this one element; otherwise it becomes an inline `style`.
 - `@media` rules are never edited; selectors the matcher can't evaluate are treated as non-matches.
@@ -206,7 +227,7 @@ Source files are the single source of truth; the canvas holds no state of its ow
 
 ## Security
 
-What it protects against: **other websites in your browser** and DNS rebinding. The edit server binds to 127.0.0.1 on a random port, checks the `Host` and `Origin` headers, and requires a per-run token on its WebSocket in every mode (static, Vite, Next). It writes only to files inside your project, and only `.jsx`/`.tsx` files it was told about by a source tag.
+What it protects against: **other websites in your browser** and DNS rebinding. The edit server binds to 127.0.0.1 on a random port, checks the `Host` and `Origin` headers, and requires a per-run token on its WebSocket in every mode (static, Vite, Next). It writes only to files inside your project, and only `.jsx`, `.tsx`, `.vue` and `.svelte` files it was told about by a source tag (plus stylesheets, and the one file that holds a piece of text).
 
 What it does not protect against: **other users or processes on the same machine**. The token travels in the page your dev server renders, so anyone who can fetch that page can read it; that is the same trust model as any dev server (including the one you already run). Don't run it on a shared machine or expose the dev server to an untrusted network.
 
@@ -214,7 +235,7 @@ What it does not protect against: **other users or processes on the same machine
 
 ## Layout
 
-- `src/core`: HTML and JSX mapping (`parse5`, `@babel/parser`), instrumenter, selector matching, CSS patching, Tailwind class mapping
+- `src/core`: HTML, JSX, Vue and Svelte mapping (`parse5`, `@babel/parser`, the project's own compilers), instrumenter, selector matching, CSS patching, Tailwind class mapping
 - `src/server`: edit sessions (read, patch, write, undo, log), notes store, WebSocket hub, watcher, servers
 - `src/vite.ts`, `src/next/`: framework integrations (Vite plugin; Next config wrapper, loader, `<BrushupScript />`)
 - `src/mcp/`: the MCP server (`brushup-mcp`): tools, and the client that asks the open canvas questions
@@ -223,7 +244,7 @@ What it does not protect against: **other users or processes on the same machine
 
 ## Not yet
 
-- Vue, Svelte, Astro, SvelteKit (the instrumenter is JSX-only). React Router v7 works (tested by hand on 7 with Tailwind 4: text and style edits write back); Remix on Vite uses the same plugin and is expected to work, but is untested.
+- Nuxt and Astro, Vue templates written in Pug, and Svelte 4. React Router v7 works (tested by hand on 7 with Tailwind 4: text and style edits write back); Remix on Vite uses the same plugin and is expected to work, but is untested.
 - CSS-in-JS (styled-components, Emotion, vanilla-extract): their class names are generated at runtime, so there is no rule to find; elements styled that way get an inline style.
 - Resize handles on a flex item that sets `flex-basis` write `flex-basis` (a width would be ignored). When the page still refuses a size (a `max-width`, a `min-width`, `flex-grow`, a grid track, an inline element), the readout says why while you drag and the status says it again after saving; the class is still written.
 - MCP: no screenshot tool, no write tools for source (by design), and `brushup_inspect` answers one element at a time (it now also reports the element's accessible name, contrast, and what covers or overlaps it).

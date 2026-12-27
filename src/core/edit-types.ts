@@ -89,7 +89,21 @@ export interface AttrEdit {
   value: string;
 }
 
-export type Edit = StyleEdit | TextEdit | StructureEdit | AttrEdit;
+/** Choose one of a component's own looks (`variant`, `size`) where it is used. Only options the component's source lists. */
+export interface PropEdit {
+  kind: 'prop';
+  ver?: string;
+  stale?: Staleness;
+  id: string;
+  tag: string;
+  ident?: Ident;
+  name: string;
+  value: string;
+  /** Set by the server from the component's source, never trusted from a client: an on/off option, and whether off is its default. */
+  toggle?: { offByDefault: boolean };
+}
+
+export type Edit = StyleEdit | TextEdit | StructureEdit | AttrEdit | PropEdit;
 
 /** Where an edit ended up, so the canvas knows how long its temporary preview must live. */
 export type Target = 'inline' | 'rule' | 'class' | 'text' | 'structure' | 'attribute';

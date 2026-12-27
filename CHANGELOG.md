@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.14
 
+- **Vue, Svelte and SvelteKit.** Add `brushup()` to your Vite config (or run `npx brushup init`) and the canvas works on `.vue` and `.svelte` files: styles, Tailwind classes and screen sizes, text, images, delete, copy, move and wrap, component looks, notes and undo. Needs Vue 3.4+ or Svelte 5; files are read with your project's own compiler. Computed classes and styles, `v-for` / `{#each}` and `v-if` / `{#if}` are refused with the reason rather than guessed at. The shared-rule switch also edits the component's own `<style>`. Not covered: Nuxt, Astro, Pug templates and Svelte 4.
+- **Switch a component's look in one click.** Select a component such as a shadcn/ui `<Button>` and the Style tab lists the looks its own source offers (`variant`: default, outline, ghost; `size`: sm, lg), with the current one highlighted. Click another and it is written where the component is used (`<Button variant="outline">`), as one undo step. Brushup reads the choices from a `cva(...)` call or a plain lookup like `styles[variant]` (and `tv(...)`), following imports, `@/` aliases, index files and `forwardRef`. On/off options such as `loading` are listed as *off* and *on*. Only listed choices can be written. When the value is computed (`variant={featured ? 'primary' : 'secondary'}`) or may come from a spread, the choices are shown but can't be clicked, with the reason. Not covered: components from a package or outside the project folder (a monorepo's shared UI package).
 - **The token estimate is now measured.** We timed Claude Code doing the same small tweaks on the Kesar Mahal example: a one-word change took about 90,000 tokens in a plain session and up to about 280,000 with MCP servers and plugins loaded, because Claude Code re-sends its instructions and the conversation with every request. The Changes tab and `brushup stats` now count each tweak at 90,000 tokens, the low end (plus 1,560 for a screenshot on visual edits), instead of the old 3,250 built from parts. The guide lists every run, and `scripts/measure-tokens.sh` repeats them with your own setup.
 
 ## 0.1.13

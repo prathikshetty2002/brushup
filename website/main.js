@@ -87,6 +87,9 @@ if (mini) {
   const target = $('[data-target]');
   const pickBox = $('[data-picks]');
   const padBox = $('[data-pads]');
+  const looks = $('[data-looks]');
+  const lookBox = $('[data-looks] [data-look]');
+  const wideBox = $('[data-looks] [data-wide]');
   const moveBtns = [...document.querySelectorAll('[data-move]')];
   const delBtn = $('[data-delete]');
   const checksOut = $('[data-checks]');
@@ -111,12 +114,11 @@ if (mini) {
     eyebrow: { line: 9, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'sm', color: 'laterite', pad: '[15px]' } },
     title: { line: 10, tag: 'h1', pads: ['0', '2', '4', '6'], start: { size: '5xl', color: 'night', pad: '0' } },
     body: { line: 11, tag: 'p', pads: ['0', '2', '4', '6'], start: { size: 'lg', color: 'stone-400', pad: '0' } },
-    button: { line: 13, tag: 'Button', pads: ['4', '6', '8', '10'], start: { size: 'sm', color: 'laterite', pad: '6' }, button: true },
+    button: { line: 13, tag: 'Button', button: true, looks: ['solid', 'outline', 'soft'], start: { look: 'solid', wide: false } },
   };
   const cls = (key, s) => {
-    const pad = SPEC[key].button ? `px-${s.pad}` : s.pad === '0' ? '' : `py-${s.pad}`;
-    const colour = SPEC[key].button ? `bg-${s.color}` : `text-${s.color}`;
-    return [key === 'title' ? 'font-display' : '', `text-${s.size}`, colour, pad].filter(Boolean).join(' ');
+    const pad = s.pad === '0' ? '' : `py-${s.pad}`;
+    return [key === 'title' ? 'font-display' : '', `text-${s.size}`, `text-${s.color}`, pad].filter(Boolean).join(' ');
   };
 
   const ORDER = ['eyebrow', 'title', 'body', 'button'];
@@ -141,16 +143,20 @@ if (mini) {
   };
 
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const jsx = (key, s) => `<${SPEC[key].tag} className="${cls(key, s)}">${s.text}</${SPEC[key].tag}>`;
+  // The button is a component: it says which look it has, and its classes stay in Button.tsx.
+  const attrs = (key, s) => (SPEC[key].button ? [s.look === 'solid' ? '' : `variant="${s.look}"`, s.wide ? 'fullWidth' : ''].filter(Boolean) : [`className="${cls(key, s)}"`]);
+  const jsx = (key, s) => `<${[SPEC[key].tag, ...attrs(key, s)].join(' ')}>${s.text}</${SPEC[key].tag}>`;
+  // What a change highlights: single classes, or a component's whole props.
+  const words = (key, s) => (SPEC[key].button ? attrs(key, s) : cls(key, s).split(' '));
 
   function paint(key) {
     const el = els[key];
     const s = state[key];
-    el.style.fontSize = SIZES[s.size];
     if (SPEC[key].button) {
-      el.style.background = COLORS[s.color];
-      el.style.paddingInline = SPACE[s.pad];
+      el.dataset.look = s.look;
+      el.dataset.wide = String(s.wide);
     } else {
+      el.style.fontSize = SIZES[s.size];
       el.style.color = COLORS[s.color];
       el.style.paddingBlock = SPACE[s.pad];
     }
@@ -180,8 +186,8 @@ if (mini) {
       const key = was;
       const before = { ...SPEC[key].start, text: SPEC[key].text };
       if (jsx(key, before) !== jsx(key, state[key])) {
-        const wasCls = cls(key, before).split(' ');
-        const nowCls = cls(key, state[key]).split(' ');
+        const wasCls = words(key, before);
+        const nowCls = words(key, state[key]);
         const textChanged = before.text !== state[key].text;
         rows.push(
           row(key, before, 'del', [...wasCls.filter((c) => !nowCls.includes(c)), textChanged ? before.text : '']),
@@ -204,7 +210,7 @@ if (mini) {
     }
     notesOut.textContent = notes.map((n, i) => {
       const spec = SPEC[n.key];
-      return `## ${i + 1}. ${spec.tag}\n\n${n.text}\n\n- Where: src/components/Hero.tsx:${spec.line}\n- Element: <${spec.tag}> class="${cls(n.key, state[n.key])}"`;
+      return `## ${i + 1}. ${spec.tag}\n\n${n.text}\n\n- Where: src/components/Hero.tsx:${spec.line}\n- Element: <${spec.tag}>${spec.button ? '' : ` class="${cls(n.key, state[n.key])}"`}`;
     }).join('\n\n');
     noteCount.textContent = `${notes.length} open ${notes.length === 1 ? 'note' : 'notes'} for Claude`;
   }
@@ -258,7 +264,12 @@ if (mini) {
       el.style.order = String(order.indexOf(key));
     }
     pickBox.replaceChildren(...order.map((key) => chip(NAMES[key], key === selected, () => select(key))));
-    padBox.replaceChildren(...spec.pads.map((p) => chip(String(Number(p) * 4), s.pad === p, () => change({ pad: p }))));
+    looks.hidden = !spec.button;
+    $('[data-spacing]').hidden = !!spec.button;
+    if (spec.button) {
+      lookBox.replaceChildren(...spec.looks.map((l) => chip(l, s.look === l, () => change({ look: l }))));
+      wideBox.replaceChildren(...[false, true].map((w) => chip(w ? 'Full width' : 'Fit text', s.wide === w, () => change({ wide: w }))));
+    } else padBox.replaceChildren(...spec.pads.map((p) => chip(String(Number(p) * 4), s.pad === p, () => change({ pad: p }))));
     const at = order.indexOf(selected);
     moveBtns[0].disabled = at <= 0;
     moveBtns[1].disabled = at >= order.length - 1;
